@@ -1,11 +1,19 @@
 # Obsidian Style Markdown Editor
 
-## Yarn PnP SDK
+`hakakorea_second_frontend`의 MarkdownEditor를 독립 패키지로 분리하기 위한 모노레포입니다.
 
-이 프로젝트는 Yarn PnP를 사용합니다. 의존성 설치 후 에디터 SDK를 생성하세요.
+## Workspace
+
+- `packages/editor`: 배포 대상 패키지
+- `packages/parser`: Obsidian Markdown 문법 해석용 순수 parser 패키지
+- `apps/demo`: 패키지 동작 확인용 Vite demo
+
+## Scripts
 
 ```sh
-yarn dlx @yarnpkg/sdks vscode
+yarn install
+yarn typecheck
+yarn build
+yarn test
+yarn demo
 ```
-
-VS Code에서는 `TypeScript: Select TypeScript Version`을 실행한 뒤 `Use Workspace Version`을 선택합니다.

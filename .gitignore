@@ -11,10 +11,19 @@ node_modules
 .vite
 dist
 dist-ssr
+coverage
 *.local
 
-# Yarn
-.yarn/install-state.gz
+# Package manager artifacts
+.npmrc
+.pnpm-store
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
 
 # Editor directories and files
 .vscode/
