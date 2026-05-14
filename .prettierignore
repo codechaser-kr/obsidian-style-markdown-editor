@@ -1,0 +1,7 @@
+.pnp.*
+.yarn/
+.vite/
+
+dist/
+dist-ssr/
+coverage/
