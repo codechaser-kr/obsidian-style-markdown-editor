@@ -4,13 +4,21 @@ import {
 } from "@codechaser-kr/obsidian-markdown-parser";
 import { WidgetType, type EditorView } from "@codemirror/view";
 
-import type { ResolveEmbedUrl } from "@/types";
+import type {
+  MarkdownEditorActions,
+  ResolveEmbedUrl,
+  ResolvePdfData,
+} from "@/types";
 import type { MarkdownSourceRange } from "@/types/markdownSource";
 import { SourceButtonWidget } from "@/widgets";
 
+import { createPdfEmbedViewer } from "./pdf/PdfEmbedViewer";
+
 interface EmbedWidgetParams {
   embed: ParsedEmbedToken;
+  getActions?: () => MarkdownEditorActions | undefined;
   resolveEmbedUrl?: ResolveEmbedUrl;
+  resolvePdfData?: ResolvePdfData;
   sourceRange: MarkdownSourceRange;
 }
 
@@ -80,6 +88,7 @@ function isPromiseLike<T>(value: T | Promise<T>): value is Promise<T> {
 }
 
 function renderEmbedContent(
+  actions: MarkdownEditorActions | undefined,
   wrapper: HTMLElement,
   container: HTMLElement,
   embed: ParsedEmbedToken,
@@ -104,6 +113,23 @@ function renderEmbedContent(
     audio.src = resolvedUrl;
 
     container.appendChild(audio);
+    return;
+  }
+
+  if (embed.kind === ObsidianEmbedKind.PDF) {
+    wrapper.classList.add("markdown-pdf-embed");
+    wrapper.setAttribute("data-testid", "markdown-pdf-embed-widget");
+    wrapper.style.height = `${(embed.pdfHeight ?? 800) + 38}px`;
+    wrapper.setAttribute("src", embed.target);
+    wrapper.setAttribute("alt", embed.label);
+    container.appendChild(
+      createPdfEmbedViewer({
+        actions,
+        document,
+        embed,
+        resolvedUrl,
+      }),
+    );
     return;
   }
 
@@ -141,14 +167,24 @@ function renderMissingContent(
 
 export class EmbedWidget extends WidgetType {
   private readonly embed: ParsedEmbedToken;
+  private readonly getActions?: () => MarkdownEditorActions | undefined;
   private readonly resolveEmbedUrl?: ResolveEmbedUrl;
+  private readonly resolvePdfData?: ResolvePdfData;
   private readonly sourceRange: MarkdownSourceRange;
 
-  constructor({ embed, resolveEmbedUrl, sourceRange }: EmbedWidgetParams) {
+  constructor({
+    embed,
+    getActions,
+    resolveEmbedUrl,
+    resolvePdfData,
+    sourceRange,
+  }: EmbedWidgetParams) {
     super();
 
     this.embed = embed;
+    this.getActions = getActions;
     this.resolveEmbedUrl = resolveEmbedUrl;
+    this.resolvePdfData = resolvePdfData;
     this.sourceRange = sourceRange;
   }
 
@@ -165,7 +201,9 @@ export class EmbedWidget extends WidgetType {
       widget.embed.target === this.embed.target &&
       widget.embed.to === this.embed.to &&
       widget.embed.width === this.embed.width &&
+      widget.getActions === this.getActions &&
       widget.resolveEmbedUrl === this.resolveEmbedUrl &&
+      widget.resolvePdfData === this.resolvePdfData &&
       widget.sourceRange.sourceFrom === this.sourceRange.sourceFrom &&
       widget.sourceRange.sourceTo === this.sourceRange.sourceTo
     );
@@ -201,7 +239,13 @@ export class EmbedWidget extends WidgetType {
     const sourceButton = appendSourceButton(wrapper, this.sourceRange, view);
 
     if (!isPromiseLike(result)) {
-      renderEmbedContent(wrapper, content, this.embed, result);
+      renderEmbedContent(
+        this.getActions?.(),
+        wrapper,
+        content,
+        this.embed,
+        result,
+      );
       return wrapper;
     }
 
@@ -219,7 +263,13 @@ export class EmbedWidget extends WidgetType {
           return;
         }
 
-        renderEmbedContent(wrapper, content, this.embed, resolvedUrl);
+        renderEmbedContent(
+          this.getActions?.(),
+          wrapper,
+          content,
+          this.embed,
+          resolvedUrl,
+        );
       })
       .catch(() => {
         sourceButton.remove();

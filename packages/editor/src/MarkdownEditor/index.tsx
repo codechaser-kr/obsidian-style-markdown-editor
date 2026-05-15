@@ -29,20 +29,28 @@ interface MarkdownEditorProps {
 }
 
 export function MarkdownEditor({
+  actions,
   className,
   editorClassName,
   onChange,
   readOnly = false,
   resolveEmbedUrl,
+  resolvePdfData,
   value,
 }: MarkdownEditorProps) {
   const editableCompartmentRef = useRef(new Compartment());
+  const actionsRef = useRef(actions);
   const editorRootRef = useRef<HTMLDivElement | null>(null);
   const onChangeRef = useRef(onChange);
   const readOnlyCompartmentRef = useRef(new Compartment());
   const resolveEmbedUrlRef = useRef(resolveEmbedUrl);
+  const resolvePdfDataRef = useRef(resolvePdfData);
   const valueRef = useRef(value);
   const viewRef = useRef<EditorView | null>(null);
+
+  useEffect(() => {
+    actionsRef.current = actions;
+  }, [actions]);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -51,6 +59,10 @@ export function MarkdownEditor({
   useEffect(() => {
     resolveEmbedUrlRef.current = resolveEmbedUrl;
   }, [resolveEmbedUrl]);
+
+  useEffect(() => {
+    resolvePdfDataRef.current = resolvePdfData;
+  }, [resolvePdfData]);
 
   useEffect(() => {
     valueRef.current = value;
@@ -72,7 +84,9 @@ export function MarkdownEditor({
         basicSyntaxExtension(),
         extendedSyntaxExtension(),
         embedExtension({
+          getActions: () => actionsRef.current,
           resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
+          resolvePdfData: (target) => resolvePdfDataRef.current?.(target),
         }),
         markdownSourceVisibilityExtension(),
         EditorView.contentAttributes.of({

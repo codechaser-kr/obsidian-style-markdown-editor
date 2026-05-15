@@ -11,14 +11,20 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
-import type { ResolveEmbedUrl } from "@/types";
+import type {
+  MarkdownEditorActions,
+  ResolveEmbedUrl,
+  ResolvePdfData,
+} from "@/types";
 import MarkdownSourceRangeKind from "@/types/markdownSource/MarkdownSourceRangeKind";
 import { hasRangeOverlap, isRangeVisible } from "@/utils/range";
 
 import { EmbedWidget } from "./EmbedWidget";
 
 interface EmbedExtensionOptions {
+  getActions?: () => MarkdownEditorActions | undefined;
   resolveEmbedUrl?: ResolveEmbedUrl;
+  resolvePdfData?: ResolvePdfData;
 }
 
 class EmbedView {
@@ -58,7 +64,9 @@ function buildDecorations(view: EditorView, options: EmbedExtensionOptions) {
       Decoration.replace({
         widget: new EmbedWidget({
           embed,
+          getActions: options.getActions,
           resolveEmbedUrl: options.resolveEmbedUrl,
+          resolvePdfData: options.resolvePdfData,
           sourceRange: {
             kind: MarkdownSourceRangeKind.EMBED,
             sourceFrom: embed.from,

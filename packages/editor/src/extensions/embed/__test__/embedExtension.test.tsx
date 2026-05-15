@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MarkdownEditor } from "@/MarkdownEditor";
 
@@ -62,5 +62,37 @@ describe("embedExtension", () => {
       expect(container.querySelector(".markdown-embed")).toBeNull();
       expect(container.textContent).toContain("![[sample.png]]");
     });
+  });
+
+  it("PDF embed viewer와 메뉴를 표시한다", async () => {
+    const copyPath = vi.fn();
+    const { container, getByRole } = render(
+      <MarkdownEditor
+        actions={{ copyPath }}
+        resolveEmbedUrl={(target) => `/attachments/${target}`}
+        value="![[spec.pdf#page=3&height=400]]"
+      />,
+    );
+
+    await waitFor(() => {
+      const widget = container.querySelector(".markdown-pdf-embed");
+
+      expect(widget).not.toBeNull();
+      expect((widget as HTMLElement | null)?.style.height).toBe("438px");
+      expect(
+        container.querySelector('[data-testid="markdown-pdf-embed-viewer"]'),
+      ).not.toBeNull();
+      expect(container.querySelector(".markdown-source-button")).not.toBeNull();
+    });
+
+    fireEvent.click(getByRole("button", { name: "PDF 메뉴 열기" }));
+    expect(
+      (getByRole("menuitem", { name: "새 탭에서 열기" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+
+    fireEvent.click(getByRole("menuitem", { name: "경로 복사" }));
+
+    expect(copyPath).toHaveBeenCalledWith("spec.pdf");
   });
 });

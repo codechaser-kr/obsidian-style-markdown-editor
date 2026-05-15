@@ -57,6 +57,123 @@
   color: var(--ose-fg, #d7dae0);
 }
 
+.markdown-pdf-canvas {
+  align-items: center;
+  background: var(--ose-bg, #15171c);
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+
+.markdown-pdf-canvas__link {
+  color: var(--ose-accent, #7aa2f7);
+  text-decoration: none;
+}
+
+.markdown-pdf-embed {
+  border: 1px solid var(--ose-border, #3b3f4a);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  width: 100%;
+}
+
+.markdown-pdf-embed > .markdown-source-button {
+  background: var(--ose-bg, #15171c);
+  position: absolute;
+  right: 2.75rem;
+  top: 0.375rem;
+  z-index: 1;
+}
+
+.markdown-pdf-menu {
+  position: relative;
+}
+
+.markdown-pdf-menu__content {
+  background: var(--ose-bg, #15171c);
+  border: 1px solid var(--ose-border, #3b3f4a);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  min-width: 11rem;
+  padding: 0.25rem;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 2;
+}
+
+.markdown-pdf-menu__item,
+.markdown-pdf-menu__trigger {
+  background: transparent;
+  border: 0;
+  color: var(--ose-fg, #d7dae0);
+  cursor: pointer;
+  font: inherit;
+}
+
+.markdown-pdf-menu__item {
+  border-radius: 4px;
+  display: block;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  width: 100%;
+}
+
+.markdown-pdf-menu__item:disabled {
+  color: var(--ose-muted, #a4a8b5);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.markdown-pdf-menu__item:not(:disabled):hover,
+.markdown-pdf-menu__trigger:hover {
+  background: var(--ose-bg-muted, rgba(255, 255, 255, 0.08));
+}
+
+.markdown-pdf-menu__trigger {
+  border-radius: 4px;
+  height: 1.5rem;
+  line-height: 1;
+  padding: 0;
+  width: 1.5rem;
+}
+
+.markdown-pdf-toolbar {
+  align-items: center;
+  background: var(--ose-bg, #15171c);
+  border-bottom: 1px solid var(--ose-border, #3b3f4a);
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  min-height: 2.375rem;
+  padding: 0.375rem 0.5rem;
+}
+
+.markdown-pdf-toolbar__title {
+  color: var(--ose-muted, #a4a8b5);
+  flex: 1 1 auto;
+  font-size: 0.875rem;
+  min-width: 0;
+  overflow: hidden;
+  padding-right: 4rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.markdown-pdf-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+
 .markdown-source-button {
   align-items: center;
   background: var(--ose-bg, #15171c);
