@@ -1,0 +1,9 @@
+.ose-markdown-source-hidden {
+  color: transparent;
+  font-size: 0;
+  letter-spacing: 0;
+}
+
+.ose-markdown-source-hidden::selection {
+  background: transparent;
+}

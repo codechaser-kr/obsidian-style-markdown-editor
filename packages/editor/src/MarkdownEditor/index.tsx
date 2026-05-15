@@ -3,6 +3,7 @@ import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
+import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
 import type {
   MarkdownEditorActions,
   ResolveEmbedUrl,
@@ -57,6 +58,7 @@ export function MarkdownEditor({
         markdown(),
         readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
+        markdownSourceVisibilityExtension(),
         EditorView.contentAttributes.of({
           "aria-label": "Markdown editor",
           "aria-multiline": "true",
