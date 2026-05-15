@@ -16,6 +16,8 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
+import { isRangeVisible } from "@/utils/range";
+
 class BlockSyntaxView {
   decorations: DecorationSet;
 
@@ -77,7 +79,7 @@ function buildDecorations(view: EditorView) {
   const markdown = view.state.doc.toString();
 
   for (const codeBlock of findCodeBlockRanges(markdown)) {
-    if (!isRangeVisible(view, codeBlock.from, codeBlock.to)) {
+    if (!isRangeVisible(view.visibleRanges, codeBlock.from, codeBlock.to)) {
       continue;
     }
 
@@ -85,7 +87,7 @@ function buildDecorations(view: EditorView) {
   }
 
   for (const quote of findQuoteLineRanges(markdown)) {
-    if (!isRangeVisible(view, quote.from, quote.to)) {
+    if (!isRangeVisible(view.visibleRanges, quote.from, quote.to)) {
       continue;
     }
 
@@ -93,7 +95,7 @@ function buildDecorations(view: EditorView) {
   }
 
   for (const list of findListLineRanges(markdown)) {
-    if (!isRangeVisible(view, list.from, list.to)) {
+    if (!isRangeVisible(view.visibleRanges, list.from, list.to)) {
       continue;
     }
 
@@ -139,12 +141,6 @@ function buildQuoteDecorations(quote: QuoteLineRange) {
       class: "markdown-quote-marker",
     }).range(quote.markerFrom, quote.markerTo),
   ];
-}
-
-function isRangeVisible(view: EditorView, from: number, to: number) {
-  return view.visibleRanges.some(
-    (range) => from <= range.to && to >= range.from,
-  );
 }
 
 export const blockSyntaxExtension = (): Extension =>

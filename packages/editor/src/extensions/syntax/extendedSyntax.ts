@@ -12,6 +12,8 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
+import { isRangeVisible } from "@/utils/range";
+
 class ExtendedSyntaxView {
   decorations: DecorationSet;
 
@@ -66,7 +68,7 @@ function buildDecorations(view: EditorView) {
   const markdown = view.state.doc.toString();
 
   for (const range of findExtendedSyntaxRanges(markdown)) {
-    if (!isRangeVisible(view, range.from, range.to)) {
+    if (!isRangeVisible(view.visibleRanges, range.from, range.to)) {
       continue;
     }
 
@@ -83,12 +85,6 @@ function buildDecorations(view: EditorView) {
   }
 
   return Decoration.set(decorations, true);
-}
-
-function isRangeVisible(view: EditorView, from: number, to: number) {
-  return view.visibleRanges.some(
-    (range) => from <= range.to && to >= range.from,
-  );
 }
 
 export const extendedSyntaxExtension = (): Extension =>
