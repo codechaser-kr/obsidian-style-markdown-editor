@@ -25,7 +25,7 @@
     "build": "yarn workspace @codechaser-kr/obsidian-markdown-parser build && yarn workspace @codechaser-kr/obsidian-style-markdown-editor build",
     "demo": "yarn workspace obsidian-style-markdown-editor-demo dev",
     "format": "prettier --write .",
-    "lint": "yarn workspace @codechaser-kr/obsidian-style-markdown-editor lint && yarn workspace obsidian-style-markdown-editor-demo lint",
+    "lint": "eslint packages/parser packages/editor apps/demo",
     "test": "yarn workspace @codechaser-kr/obsidian-markdown-parser test && yarn workspace @codechaser-kr/obsidian-style-markdown-editor test",
     "typecheck": "yarn workspace @codechaser-kr/obsidian-markdown-parser typecheck && yarn workspace @codechaser-kr/obsidian-style-markdown-editor typecheck && yarn workspace obsidian-style-markdown-editor-demo typecheck"
   },
