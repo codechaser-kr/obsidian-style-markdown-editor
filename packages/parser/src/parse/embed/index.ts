@@ -2,7 +2,7 @@ import {
   ObsidianEmbedKind,
   type ParsedEmbed,
   type ParsedEmbedToken,
-} from "../../types";
+} from "@/types";
 
 type ObsidianEmbedKindValue =
   (typeof ObsidianEmbedKind)[keyof typeof ObsidianEmbedKind];

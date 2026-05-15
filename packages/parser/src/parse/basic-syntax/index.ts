@@ -1,5 +1,8 @@
-import type { BasicMarkdownSyntaxRange, HeadingSyntaxRange } from "../../types";
-import BasicMarkdownSyntaxKind from "../../types/syntax/BasicMarkdownSyntaxKind";
+import {
+  BasicMarkdownSyntaxKind,
+  type BasicMarkdownSyntaxRange,
+  type HeadingSyntaxRange,
+} from "@/types";
 
 const BOLD_ITALIC_PATTERNS = [
   /(\*\*\*)(?!\s)([^\n]*?\S)\1/g,

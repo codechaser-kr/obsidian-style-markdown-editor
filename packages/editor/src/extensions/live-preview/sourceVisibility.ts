@@ -1,4 +1,8 @@
 import {
+  findCodeBlockRanges,
+  type CodeBlockRange,
+} from "@codechaser-kr/obsidian-markdown-parser";
+import {
   type Extension,
   RangeSetBuilder,
   type SelectionRange,
@@ -11,21 +15,22 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
-const MarkdownSourceRangeKind = {
-  CODE: "CODE",
-  EMPHASIS: "EMPHASIS",
-  HEADING: "HEADING",
-} as const;
+import { MarkdownSourceRangeKind, type MarkdownSourceRange } from "@/types";
 
-type MarkdownSourceRangeKind =
-  (typeof MarkdownSourceRangeKind)[keyof typeof MarkdownSourceRangeKind];
+class SourceVisibilityView {
+  decorations: DecorationSet;
 
-interface MarkdownSourceRange {
-  kind: MarkdownSourceRangeKind;
-  sourceFrom: number;
-  sourceTo: number;
-  syntaxFrom: number;
-  syntaxTo: number;
+  constructor(view: EditorView) {
+    this.decorations = buildDecorations(view);
+  }
+
+  update(update: ViewUpdate) {
+    if (!update.docChanged && !update.selectionSet && !update.viewportChanged) {
+      return;
+    }
+
+    this.decorations = buildDecorations(update.view);
+  }
 }
 
 const CODE_PATTERN = /(`+)([^`\n]+?)\1/g;
@@ -41,11 +46,11 @@ const EMPHASIS_PATTERNS = [
 ] as const;
 const HEADING_PATTERN = /^( {0,3})(#{1,6})(?=\s|$)/;
 
-const hiddenSourceDecoration = Decoration.mark({
+const HIDDEN_SOURCE_DECORATION = Decoration.mark({
   attributes: {
     "data-ose-source-hidden": "true",
   },
-  class: "ose-markdown-source-hidden",
+  class: "markdown-source-hidden",
 });
 
 const addDelimitedRanges = (
@@ -101,7 +106,7 @@ const buildDecorations = (view: EditorView) => {
       continue;
     }
 
-    builder.add(range.sourceFrom, range.sourceTo, hiddenSourceDecoration);
+    builder.add(range.sourceFrom, range.sourceTo, HIDDEN_SOURCE_DECORATION);
   }
 
   return builder.finish();
@@ -185,6 +190,7 @@ const findHeadingSourceRanges = (lineText: string, lineOffset: number) => {
 };
 
 const findVisibleMarkdownSourceRanges = (view: EditorView) => {
+  const codeBlocks = findCodeBlockRanges(view.state.doc.toString());
   const scannedLineFroms = new Set<number>();
   const ranges: MarkdownSourceRange[] = [];
 
@@ -194,7 +200,10 @@ const findVisibleMarkdownSourceRanges = (view: EditorView) => {
     while (line.from <= visibleRange.to) {
       if (!scannedLineFroms.has(line.from)) {
         scannedLineFroms.add(line.from);
-        ranges.push(...findMarkdownSourceRangesInLine(line.text, line.from));
+
+        if (!hasCodeBlockOverlap(codeBlocks, line.from, line.to)) {
+          ranges.push(...findMarkdownSourceRangesInLine(line.text, line.from));
+        }
       }
 
       if (line.to >= view.state.doc.length) {
@@ -208,6 +217,12 @@ const findVisibleMarkdownSourceRanges = (view: EditorView) => {
   return ranges.sort(compareMarkdownSourceRanges);
 };
 
+const hasCodeBlockOverlap = (
+  codeBlocks: readonly Pick<CodeBlockRange, "from" | "to">[],
+  from: number,
+  to: number,
+) => codeBlocks.some((codeBlock) => from < codeBlock.to && to > codeBlock.from);
+
 const hasSyntaxOverlap = (
   ranges: ReadonlyArray<Pick<MarkdownSourceRange, "syntaxFrom" | "syntaxTo">>,
   syntaxFrom: number,
@@ -216,22 +231,6 @@ const hasSyntaxOverlap = (
   ranges.some(
     (range) => syntaxFrom < range.syntaxTo && syntaxTo > range.syntaxFrom,
   );
-
-class SourceVisibilityView {
-  decorations: DecorationSet;
-
-  constructor(view: EditorView) {
-    this.decorations = buildDecorations(view);
-  }
-
-  update(update: ViewUpdate) {
-    if (!update.docChanged && !update.selectionSet && !update.viewportChanged) {
-      return;
-    }
-
-    this.decorations = buildDecorations(update.view);
-  }
-}
 
 export const findMarkdownSourceRangesInLine = (
   lineText: string,
@@ -261,5 +260,3 @@ export const markdownSourceVisibilityExtension = (): Extension =>
   ViewPlugin.fromClass(SourceVisibilityView, {
     decorations: (plugin) => plugin.decorations,
   });
-
-export type { MarkdownSourceRange };

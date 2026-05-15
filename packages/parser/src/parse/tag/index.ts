@@ -1,4 +1,4 @@
-import type { ParsedTag } from "../../types";
+import type { ParsedTag } from "@/types";
 
 const NUMERIC_TAG_PATTERN = buildNumericTagPattern();
 const TAG_PATTERN = buildTagPattern();

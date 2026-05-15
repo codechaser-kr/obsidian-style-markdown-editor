@@ -50,7 +50,7 @@ export function App() {
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
 
   return (
-    <main className="demo-shell ose-theme" data-theme={theme}>
+    <main className="demo-shell markdown-editor-theme" data-theme={theme}>
       <header className="demo-header">
         <div>
           <p className="demo-kicker">Workspace Demo</p>

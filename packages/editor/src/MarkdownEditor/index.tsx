@@ -5,11 +5,15 @@ import { useEffect, useRef } from "react";
 
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
+import { blockSyntaxExtension } from "../extensions/syntax/blockSyntax";
 import type {
   MarkdownEditorActions,
   ResolveEmbedUrl,
   ResolvePdfData,
 } from "../types";
+
+const joinClassNames = (...classNames: Array<string | undefined>) =>
+  classNames.filter(Boolean).join(" ");
 
 interface MarkdownEditorProps {
   actions?: MarkdownEditorActions;
@@ -21,9 +25,6 @@ interface MarkdownEditorProps {
   resolvePdfData?: ResolvePdfData;
   value: string;
 }
-
-const joinClassNames = (...classNames: Array<string | undefined>) =>
-  classNames.filter(Boolean).join(" ");
 
 export function MarkdownEditor({
   className,
@@ -59,6 +60,7 @@ export function MarkdownEditor({
         markdown(),
         readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
+        blockSyntaxExtension(),
         basicSyntaxExtension(),
         markdownSourceVisibilityExtension(),
         EditorView.contentAttributes.of({
@@ -129,11 +131,11 @@ export function MarkdownEditor({
 
   return (
     <div
-      className={joinClassNames("ose-markdown-editor", className)}
+      className={joinClassNames("markdown-editor", className)}
       data-readonly={readOnly ? "true" : "false"}
     >
       <div
-        className={joinClassNames("ose-markdown-editor__view", editorClassName)}
+        className={joinClassNames("markdown-editor__view", editorClassName)}
         ref={editorRootRef}
       />
     </div>

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { MarkdownEditor } from "../../MarkdownEditor";
+import { MarkdownEditor } from "..";
 
 afterEach(() => {
   cleanup();
@@ -79,11 +79,38 @@ describe("MarkdownEditor", () => {
     );
 
     await waitFor(() => {
-      expect(container.querySelector(".ose-markdown-heading-1")).not.toBeNull();
-      expect(container.querySelector(".ose-markdown-bold")).not.toBeNull();
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+      expect(container.querySelector(".markdown-bold")).not.toBeNull();
+      expect(container.querySelector(".markdown-inline-code")).not.toBeNull();
+    });
+  });
+
+  it("기본 블록 문법에 표시 class를 적용한다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"> quote\n- list\n```ts\n**raw**\n```"} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-quote")).not.toBeNull();
+      expect(container.querySelector(".markdown-list")).not.toBeNull();
       expect(
-        container.querySelector(".ose-markdown-inline-code"),
+        container.querySelector(".markdown-code-block-opening"),
       ).not.toBeNull();
     });
+  });
+
+  it("code block 내부 문법은 인라인 표시 class를 적용하지 않는다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"```md\n**raw** `code`\n```"} />,
+    );
+
+    await waitFor(() => {
+      expect(
+        container.querySelector(".markdown-code-block-body"),
+      ).not.toBeNull();
+    });
+
+    expect(container.querySelector(".markdown-bold")).toBeNull();
+    expect(container.querySelector(".markdown-inline-code")).toBeNull();
   });
 });

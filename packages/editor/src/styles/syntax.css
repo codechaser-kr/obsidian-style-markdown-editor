@@ -1,4 +1,4 @@
-.ose-markdown-heading {
+.markdown-heading {
   color: var(--ose-fg, #d7dae0);
   font-family:
     Inter,
@@ -11,39 +11,39 @@
   font-weight: 700;
 }
 
-.ose-markdown-heading-1 {
+.markdown-heading-1 {
   font-size: 1.8em;
   line-height: 1.35;
 }
 
-.ose-markdown-heading-2 {
+.markdown-heading-2 {
   font-size: 1.5em;
   line-height: 1.4;
 }
 
-.ose-markdown-heading-3 {
+.markdown-heading-3 {
   font-size: 1.28em;
   line-height: 1.45;
 }
 
-.ose-markdown-heading-4,
-.ose-markdown-heading-5,
-.ose-markdown-heading-6 {
+.markdown-heading-4,
+.markdown-heading-5,
+.markdown-heading-6 {
   font-size: 1.08em;
   line-height: 1.5;
 }
 
-.ose-markdown-bold {
+.markdown-bold {
   font-weight: 700;
 }
 
-.ose-markdown-highlight {
+.markdown-highlight {
   background: color-mix(in srgb, var(--ose-accent, #7aa2f7) 24%, transparent);
   border-radius: 2px;
   color: var(--ose-fg, #d7dae0);
 }
 
-.ose-markdown-inline-code {
+.markdown-inline-code {
   background: var(--ose-code-bg, rgba(255, 255, 255, 0.08));
   border-radius: 3px;
   color: var(--ose-fg, #d7dae0);
@@ -54,10 +54,10 @@
   padding: 0.05em 0.25em;
 }
 
-.ose-markdown-italic {
+.markdown-italic {
   font-style: italic;
 }
 
-.ose-markdown-strikethrough {
+.markdown-strikethrough {
   text-decoration: line-through;
 }

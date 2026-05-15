@@ -1,4 +1,4 @@
-.ose-theme {
+.markdown-editor-theme {
   --ose-accent: #7aa2f7;
   --ose-bg: #1f2026;
   --ose-border: #3b3f4a;
@@ -13,7 +13,7 @@
   --ose-selection-bg: rgba(122, 162, 247, 0.25);
 }
 
-.ose-theme[data-theme="light"] {
+.markdown-editor-theme[data-theme="light"] {
   --ose-accent: #2563eb;
   --ose-bg: #f7f7f8;
   --ose-border: #d8dbe3;

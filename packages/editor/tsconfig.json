@@ -1,9 +1,13 @@
 {
   "compilerOptions": {
+    "baseUrl": "src",
     "declaration": true,
     "declarationMap": true,
     "noEmit": true,
     "outDir": "dist",
+    "paths": {
+      "@/*": ["./*"]
+    },
     "rootDir": "src"
   },
   "extends": "../../tsconfig.base.json",

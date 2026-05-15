@@ -59,6 +59,24 @@ export default ObsidianEmbedKind;
 도메인별 `index.ts`는 해당 디렉터리의 타입을 다시 export하고,
 `src/types/index.ts`는 public type export barrel 역할을 합니다.
 
+### 패키지 내부 import
+
+각 workspace package에서 `@/`는 해당 패키지의 `src` 루트를 의미합니다.
+
+```ts
+import { ListMarkdownSyntaxKind } from "@/types";
+```
+
+두 단계 이상 상위 디렉터리로 올라가는 상대 경로 import는 피합니다.
+
+```ts
+import { ListMarkdownSyntaxKind } from "@/types"; // O
+import { ListMarkdownSyntaxKind } from "../../../types"; // X
+```
+
+원본 앱에서 가져온 `@/...` import는 그대로 사용하지 않습니다. 새 패키지의
+`@/...` import는 반드시 해당 패키지 내부 `src`만 가리켜야 합니다.
+
 ### 네이밍
 
 이벤트 핸들러, 콜백 props, 액션, 비동기 액션 이름은

@@ -1,8 +1,10 @@
 import {
   BasicMarkdownSyntaxKind,
+  findCodeBlockRanges,
   findHeadingSyntaxRange,
   findInlineSyntaxRanges,
   type BasicMarkdownSyntaxRange,
+  type CodeBlockRange,
 } from "@codechaser-kr/obsidian-markdown-parser";
 import { type Extension, type Range } from "@codemirror/state";
 import {
@@ -31,26 +33,27 @@ class BasicSyntaxView {
 
 const BASIC_SYNTAX_DECORATIONS = {
   [BasicMarkdownSyntaxKind.BOLD]: Decoration.mark({
-    class: "ose-markdown-bold",
+    class: "markdown-bold",
   }),
   [BasicMarkdownSyntaxKind.BOLD_ITALIC]: Decoration.mark({
-    class: "ose-markdown-bold ose-markdown-italic",
+    class: "markdown-bold markdown-italic",
   }),
   [BasicMarkdownSyntaxKind.HIGHLIGHT]: Decoration.mark({
-    class: "ose-markdown-highlight",
+    class: "markdown-highlight",
   }),
   [BasicMarkdownSyntaxKind.INLINE_CODE]: Decoration.mark({
-    class: "ose-markdown-inline-code",
+    class: "markdown-inline-code",
   }),
   [BasicMarkdownSyntaxKind.ITALIC]: Decoration.mark({
-    class: "ose-markdown-italic",
+    class: "markdown-italic",
   }),
   [BasicMarkdownSyntaxKind.STRIKETHROUGH]: Decoration.mark({
-    class: "ose-markdown-strikethrough",
+    class: "markdown-strikethrough",
   }),
 } satisfies Record<BasicMarkdownSyntaxKind, Decoration>;
 
 function buildDecorations(view: EditorView) {
+  const codeBlocks = findCodeBlockRanges(view.state.doc.toString());
   const decorations: Array<Range<Decoration>> = [];
   const scannedLineFroms = new Set<number>();
 
@@ -60,7 +63,10 @@ function buildDecorations(view: EditorView) {
     while (line.from <= visibleRange.to) {
       if (!scannedLineFroms.has(line.from)) {
         scannedLineFroms.add(line.from);
-        decorations.push(...getBasicSyntaxDecorations(line.text, line.from));
+
+        if (!hasCodeBlockOverlap(codeBlocks, line.from, line.to)) {
+          decorations.push(...getBasicSyntaxDecorations(line.text, line.from));
+        }
       }
 
       if (line.to >= view.state.doc.length) {
@@ -79,7 +85,7 @@ function createHeadingDecoration(level: number) {
     attributes: {
       "data-ose-heading-level": String(level),
     },
-    class: `ose-markdown-heading ose-markdown-heading-${level}`,
+    class: `markdown-heading markdown-heading-${level}`,
   });
 }
 
@@ -100,6 +106,16 @@ function getBasicSyntaxDecorations(lineText: string, lineOffset: number) {
   }
 
   return decorations;
+}
+
+function hasCodeBlockOverlap(
+  codeBlocks: readonly Pick<CodeBlockRange, "from" | "to">[],
+  from: number,
+  to: number,
+) {
+  return codeBlocks.some(
+    (codeBlock) => from < codeBlock.to && to > codeBlock.from,
+  );
 }
 
 export const basicSyntaxExtension = (): Extension =>
