@@ -124,7 +124,10 @@ export function MarkdownEditor({
   }, [value]);
 
   return (
-    <div className={joinClassNames("ose-markdown-editor", className)}>
+    <div
+      className={joinClassNames("ose-markdown-editor", className)}
+      data-readonly={readOnly ? "true" : "false"}
+    >
       <div
         className={joinClassNames("ose-markdown-editor__view", editorClassName)}
         ref={editorRootRef}

@@ -1,3 +1,6 @@
+@import "./obsidian-like.css";
+@import "./editor.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
