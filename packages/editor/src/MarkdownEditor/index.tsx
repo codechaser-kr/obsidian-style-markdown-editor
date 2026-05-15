@@ -1,0 +1,136 @@
+import { markdown } from "@codemirror/lang-markdown";
+import { Compartment, EditorState } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { useEffect, useRef } from "react";
+
+import type {
+  MarkdownEditorActions,
+  ResolveEmbedUrl,
+  ResolvePdfData,
+} from "../types";
+
+interface MarkdownEditorProps {
+  actions?: MarkdownEditorActions;
+  className?: string;
+  editorClassName?: string;
+  onChange?: (value: string) => void;
+  readOnly?: boolean;
+  resolveEmbedUrl?: ResolveEmbedUrl;
+  resolvePdfData?: ResolvePdfData;
+  value: string;
+}
+
+const joinClassNames = (...classNames: Array<string | undefined>) =>
+  classNames.filter(Boolean).join(" ");
+
+export function MarkdownEditor({
+  className,
+  editorClassName,
+  onChange,
+  readOnly = false,
+  value,
+}: MarkdownEditorProps) {
+  const editableCompartmentRef = useRef(new Compartment());
+  const editorRootRef = useRef<HTMLDivElement | null>(null);
+  const onChangeRef = useRef(onChange);
+  const readOnlyCompartmentRef = useRef(new Compartment());
+  const valueRef = useRef(value);
+  const viewRef = useRef<EditorView | null>(null);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  useEffect(() => {
+    const editorRoot = editorRootRef.current;
+    if (!editorRoot) {
+      return undefined;
+    }
+
+    const view = new EditorView({
+      doc: valueRef.current,
+      extensions: [
+        markdown(),
+        readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
+        editableCompartmentRef.current.of(EditorView.editable.of(true)),
+        EditorView.contentAttributes.of({
+          "aria-label": "Markdown editor",
+          "aria-multiline": "true",
+          role: "textbox",
+        }),
+        EditorView.lineWrapping,
+        EditorView.updateListener.of((update) => {
+          if (!update.docChanged) {
+            return;
+          }
+
+          const nextValue = update.state.doc.toString();
+          valueRef.current = nextValue;
+          onChangeRef.current?.(nextValue);
+        }),
+      ],
+      parent: editorRoot,
+    });
+
+    viewRef.current = view;
+
+    return () => {
+      view.destroy();
+      viewRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) {
+      return;
+    }
+
+    view.dispatch({
+      effects: [
+        readOnlyCompartmentRef.current.reconfigure(
+          EditorState.readOnly.of(readOnly),
+        ),
+        editableCompartmentRef.current.reconfigure(
+          EditorView.editable.of(!readOnly),
+        ),
+      ],
+    });
+  }, [readOnly]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) {
+      return;
+    }
+
+    const currentValue = view.state.doc.toString();
+    if (currentValue === value) {
+      return;
+    }
+
+    valueRef.current = value;
+    view.dispatch({
+      changes: {
+        from: 0,
+        insert: value,
+        to: currentValue.length,
+      },
+    });
+  }, [value]);
+
+  return (
+    <div className={joinClassNames("ose-markdown-editor", className)}>
+      <div
+        className={joinClassNames("ose-markdown-editor__view", editorClassName)}
+        ref={editorRootRef}
+      />
+    </div>
+  );
+}
+
+export type { MarkdownEditorProps };

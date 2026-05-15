@@ -1,0 +1,75 @@
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { MarkdownEditor } from "../../MarkdownEditor";
+
+afterEach(() => {
+  cleanup();
+});
+
+function ControlledMarkdownEditor({
+  readOnly = false,
+  value: initialValue,
+}: {
+  readOnly?: boolean;
+  value: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+
+  return (
+    <>
+      <MarkdownEditor onChange={setValue} readOnly={readOnly} value={value} />
+      <output aria-label="현재 값">{value}</output>
+    </>
+  );
+}
+
+describe("MarkdownEditor", () => {
+  it("초기 값을 편집 영역에 표시한다", async () => {
+    render(<MarkdownEditor value="# Hello" />);
+
+    expect((await screen.findByRole("textbox")).textContent).toContain(
+      "# Hello",
+    );
+  });
+
+  it("외부 값이 바뀌면 편집 영역 텍스트가 갱신된다", async () => {
+    const { rerender } = render(<MarkdownEditor value="Before" />);
+
+    rerender(<MarkdownEditor value="After" />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toContain("After");
+    });
+  });
+
+  it("사용자가 문자를 입력하면 표시 값에 반영된다", async () => {
+    const user = userEvent.setup();
+
+    render(<ControlledMarkdownEditor value="Hello" />);
+
+    await user.click(await screen.findByRole("textbox"));
+    await user.keyboard("!");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("현재 값").textContent).toBe("!Hello");
+    });
+  });
+
+  it("읽기 전용이면 편집 영역을 수정할 수 없다", async () => {
+    const user = userEvent.setup();
+
+    render(<ControlledMarkdownEditor readOnly value="Hello" />);
+
+    const editor = await screen.findByRole("textbox");
+
+    expect(editor.getAttribute("contenteditable")).toBe("false");
+
+    await user.click(editor);
+    await user.keyboard("!");
+
+    expect(screen.getByLabelText("현재 값").textContent).toBe("Hello");
+  });
+});
