@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
 import { blockSyntaxExtension } from "../extensions/syntax/blockSyntax";
+import { extendedSyntaxExtension } from "../extensions/syntax/extendedSyntax";
 import type {
   MarkdownEditorActions,
   ResolveEmbedUrl,
@@ -62,6 +63,7 @@ export function MarkdownEditor({
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
         blockSyntaxExtension(),
         basicSyntaxExtension(),
+        extendedSyntaxExtension(),
         markdownSourceVisibilityExtension(),
         EditorView.contentAttributes.of({
           "aria-label": "Markdown editor",

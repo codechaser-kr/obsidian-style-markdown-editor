@@ -37,10 +37,21 @@
   font-weight: 700;
 }
 
+.markdown-external-link,
+.markdown-internal-link {
+  color: var(--ose-accent, #7aa2f7);
+  cursor: pointer;
+  text-decoration: none;
+}
+
 .markdown-highlight {
   background: color-mix(in srgb, var(--ose-accent, #7aa2f7) 24%, transparent);
   border-radius: 2px;
   color: var(--ose-fg, #d7dae0);
+}
+
+.markdown-horizontal-rule {
+  color: var(--ose-muted, #a4a8b5);
 }
 
 .markdown-inline-code {
@@ -58,6 +69,23 @@
   font-style: italic;
 }
 
+.markdown-math {
+  color: var(--ose-fg, #d7dae0);
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.markdown-math-block {
+  background: var(--ose-code-bg, rgba(255, 255, 255, 0.08));
+  border-radius: 4px;
+}
+
 .markdown-strikethrough {
   text-decoration: line-through;
+}
+
+.markdown-tag {
+  background: color-mix(in srgb, var(--ose-accent, #7aa2f7) 14%, transparent);
+  border-radius: 999px;
+  color: var(--ose-accent, #7aa2f7);
+  padding-inline: 0.18em;
 }

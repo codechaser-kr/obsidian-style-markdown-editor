@@ -113,4 +113,22 @@ describe("MarkdownEditor", () => {
     expect(container.querySelector(".markdown-bold")).toBeNull();
     expect(container.querySelector(".markdown-inline-code")).toBeNull();
   });
+
+  it("확장 문법에 표시 class를 적용한다", async () => {
+    const { container } = render(
+      <MarkdownEditor
+        value={"[link](https://example.com) [[Note]] #tag\n---\n$x$"}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-external-link")).not.toBeNull();
+      expect(container.querySelector(".markdown-internal-link")).not.toBeNull();
+      expect(container.querySelector(".markdown-tag")).not.toBeNull();
+      expect(
+        container.querySelector(".markdown-horizontal-rule"),
+      ).not.toBeNull();
+      expect(container.querySelector(".markdown-math-inline")).not.toBeNull();
+    });
+  });
 });

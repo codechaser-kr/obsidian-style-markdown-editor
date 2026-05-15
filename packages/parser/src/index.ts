@@ -8,6 +8,7 @@ export {
   findQuoteLineRanges,
 } from "./parse/block-syntax";
 export { findEmbeds, parseEmbed, parseEmbedContent } from "./parse/embed";
+export { findExtendedSyntaxRanges } from "./parse/extended-syntax";
 export {
   findWikiInternalLinks,
   parseInternalLink,
@@ -19,6 +20,8 @@ export {
   BasicMarkdownSyntaxKind,
   type BasicMarkdownSyntaxRange,
   type CodeBlockRange,
+  ExtendedMarkdownSyntaxKind,
+  type ExtendedMarkdownSyntaxRange,
   type HeadingSyntaxRange,
   InternalLinkFormat,
   InternalLinkSubpathType,
