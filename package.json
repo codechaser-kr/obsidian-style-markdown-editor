@@ -22,12 +22,14 @@
   "packageManager": "yarn@4.14.1",
   "private": true,
   "scripts": {
-    "build": "yarn workspace @codechaser-kr/obsidian-markdown-parser build && yarn workspace @codechaser-kr/obsidian-style-markdown-editor build",
-    "demo": "yarn workspace obsidian-style-markdown-editor-demo dev",
-    "format": "prettier --write .",
-    "lint": "eslint packages/parser packages/editor apps/demo",
-    "test": "yarn workspace @codechaser-kr/obsidian-markdown-parser test && yarn workspace @codechaser-kr/obsidian-style-markdown-editor test",
-    "typecheck": "yarn workspace @codechaser-kr/obsidian-markdown-parser typecheck && yarn workspace @codechaser-kr/obsidian-style-markdown-editor typecheck && yarn workspace obsidian-style-markdown-editor-demo typecheck"
+    "build": "yarn parser build && yarn editor build && yarn demo build",
+    "demo": "yarn workspace demo",
+    "editor": "yarn workspace @codechaser-kr/obsidian-style-markdown-editor",
+    "format": "yarn parser format && yarn editor format && yarn demo format",
+    "lint": "yarn parser lint && yarn editor lint && yarn demo lint",
+    "parser": "yarn workspace @codechaser-kr/obsidian-markdown-parser",
+    "test": "yarn parser test && yarn editor test",
+    "typecheck": "yarn parser typecheck && yarn editor typecheck && yarn demo typecheck"
   },
   "type": "module",
   "version": "0.0.0",

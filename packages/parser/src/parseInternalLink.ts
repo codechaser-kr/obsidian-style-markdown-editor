@@ -142,7 +142,9 @@ export const parseMarkdownInternalLink = (
   };
 };
 
-export const parseInternalLink = (source: string): ParsedInternalLink | null => {
+export const parseInternalLink = (
+  source: string,
+): ParsedInternalLink | null => {
   const trimmed = source.trim();
   const wikiMatch = /^\[\[([^\]]+)\]\]$/.exec(trimmed);
   if (wikiMatch) {

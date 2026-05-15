@@ -5,21 +5,21 @@ import { ObsidianEmbedKind } from "./types";
 
 describe("parseEmbed", () => {
   it("parses pdf fragments and labels", () => {
-    expect(parseEmbed("![[docs/sample.pdf#page=2&height=640|Preview]]")).toEqual(
-      {
-        content: "docs/sample.pdf#page=2&height=640|Preview",
-        fragment: "page=2&height=640",
-        height: null,
-        kind: ObsidianEmbedKind.PDF,
-        label: "Preview",
-        pdfHeight: 640,
-        pdfPage: 2,
-        source: "![[docs/sample.pdf#page=2&height=640|Preview]]",
-        target: "docs/sample.pdf#page=2&height=640",
-        targetPath: "docs/sample.pdf",
-        width: null,
-      },
-    );
+    expect(
+      parseEmbed("![[docs/sample.pdf#page=2&height=640|Preview]]"),
+    ).toEqual({
+      content: "docs/sample.pdf#page=2&height=640|Preview",
+      fragment: "page=2&height=640",
+      height: null,
+      kind: ObsidianEmbedKind.PDF,
+      label: "Preview",
+      pdfHeight: 640,
+      pdfPage: 2,
+      source: "![[docs/sample.pdf#page=2&height=640|Preview]]",
+      target: "docs/sample.pdf#page=2&height=640",
+      targetPath: "docs/sample.pdf",
+      width: null,
+    });
   });
 
   it("treats image size options as width and height", () => {

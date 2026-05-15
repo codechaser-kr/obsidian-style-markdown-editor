@@ -2711,6 +2711,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"demo@workspace:apps/demo":
+  version: 0.0.0-use.local
+  resolution: "demo@workspace:apps/demo"
+  dependencies:
+    "@codechaser-kr/obsidian-style-markdown-editor": "workspace:*"
+    "@types/react": "npm:^19.2.14"
+    "@types/react-dom": "npm:^19.2.3"
+    "@vitejs/plugin-react": "npm:^6.0.1"
+    react: "npm:^19.2.6"
+    react-dom: "npm:^19.2.6"
+    typescript: "npm:6.0.3"
+    vite: "npm:^8.0.12"
+  languageName: unknown
+  linkType: soft
+
 "dequal@npm:^2.0.3":
   version: 2.0.3
   resolution: "dequal@npm:2.0.3"
@@ -3899,21 +3914,6 @@ __metadata:
   checksum: 10c0/a06844537107b960c1c8b96cd2ac8592a265186bfa0f6ccafe0d34eabdb526f6fa81da1f37c43df7ed13b12a4ae3457a16071603bcd39d8beddb5f08c37b0f47
   languageName: node
   linkType: hard
-
-"obsidian-style-markdown-editor-demo@workspace:apps/demo":
-  version: 0.0.0-use.local
-  resolution: "obsidian-style-markdown-editor-demo@workspace:apps/demo"
-  dependencies:
-    "@codechaser-kr/obsidian-style-markdown-editor": "workspace:*"
-    "@types/react": "npm:^19.2.14"
-    "@types/react-dom": "npm:^19.2.3"
-    "@vitejs/plugin-react": "npm:^6.0.1"
-    react: "npm:^19.2.6"
-    react-dom: "npm:^19.2.6"
-    typescript: "npm:6.0.3"
-    vite: "npm:^8.0.12"
-  languageName: unknown
-  linkType: soft
 
 "obsidian-style-markdown-editor-workspace@workspace:.":
   version: 0.0.0-use.local
