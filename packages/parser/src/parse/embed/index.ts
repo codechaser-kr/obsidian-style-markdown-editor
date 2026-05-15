@@ -7,9 +7,9 @@ import {
 type ObsidianEmbedKindValue =
   (typeof ObsidianEmbedKind)[keyof typeof ObsidianEmbedKind];
 
-const audioExtensions = new Set(["aac", "flac", "m4a", "mp3", "ogg", "wav"]);
-const embedPattern = /!\[\[([^\]]+)\]\]/g;
-const imageExtensions = new Set([
+const AUDIO_EXTENSIONS = new Set(["aac", "flac", "m4a", "mp3", "ogg", "wav"]);
+const EMBED_PATTERN = /!\[\[([^\]]+)\]\]/g;
+const IMAGE_EXTENSIONS = new Set([
   "avif",
   "bmp",
   "gif",
@@ -20,43 +20,33 @@ const imageExtensions = new Set([
   "webp",
 ]);
 
-const parsePositiveInteger = (value: string) => {
-  const trimmed = value.trim();
-  if (!/^\d+$/.test(trimmed)) {
-    return null;
-  }
-
-  const parsed = Number(trimmed);
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
-};
-
-const getEmbedKind = (targetPath: string): ObsidianEmbedKindValue => {
+function getEmbedKind(targetPath: string): ObsidianEmbedKindValue {
   const extension = getFileExtension(targetPath);
   if (!extension || extension === "md") {
     return ObsidianEmbedKind.NOTE;
   }
-  if (imageExtensions.has(extension)) {
+  if (IMAGE_EXTENSIONS.has(extension)) {
     return ObsidianEmbedKind.IMAGE;
   }
-  if (audioExtensions.has(extension)) {
+  if (AUDIO_EXTENSIONS.has(extension)) {
     return ObsidianEmbedKind.AUDIO;
   }
   if (extension === "pdf") {
     return ObsidianEmbedKind.PDF;
   }
   return ObsidianEmbedKind.FILE;
-};
+}
 
-const getFileExtension = (targetPath: string) => {
+function getFileExtension(targetPath: string) {
   const fileName = targetPath.split(/[\\/]/).pop() ?? "";
   const dotIndex = fileName.lastIndexOf(".");
   if (dotIndex <= 0 || dotIndex === fileName.length - 1) {
     return "";
   }
   return fileName.slice(dotIndex + 1).toLowerCase();
-};
+}
 
-const getTargetPathAndFragment = (target: string) => {
+function getTargetPathAndFragment(target: string) {
   const hashIndex = target.indexOf("#");
   if (hashIndex < 0) {
     return {
@@ -69,9 +59,9 @@ const getTargetPathAndFragment = (target: string) => {
     fragment: target.slice(hashIndex + 1).trim(),
     targetPath: target.slice(0, hashIndex).trim(),
   };
-};
+}
 
-const parsePdfFragment = (fragment: string) => {
+function parsePdfFragment(fragment: string) {
   if (!fragment.includes("=")) {
     return { pdfHeight: null, pdfPage: null };
   }
@@ -81,9 +71,19 @@ const parsePdfFragment = (fragment: string) => {
     pdfHeight: parsePositiveInteger(params.get("height") ?? ""),
     pdfPage: parsePositiveInteger(params.get("page") ?? ""),
   };
-};
+}
 
-const parseSizeOption = (value: string) => {
+function parsePositiveInteger(value: string) {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return null;
+  }
+
+  const parsed = Number(trimmed);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function parseSizeOption(value: string) {
   const trimmed = value.trim();
   if (!trimmed) {
     return { height: null, isSizeOption: false, width: null };
@@ -101,12 +101,43 @@ const parseSizeOption = (value: string) => {
   }
 
   return { height, isSizeOption: true, width };
-};
+}
 
-export const parseEmbedContent = (
+export function findEmbeds(markdown: string): ParsedEmbedToken[] {
+  const embeds: ParsedEmbedToken[] = [];
+
+  EMBED_PATTERN.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = EMBED_PATTERN.exec(markdown)) !== null) {
+    const source = match[0] ?? "";
+    const parsed = parseEmbedContent(match[1] ?? "", source);
+    if (!parsed) {
+      continue;
+    }
+
+    embeds.push({
+      ...parsed,
+      from: match.index,
+      to: match.index + source.length,
+    });
+  }
+
+  return embeds;
+}
+
+export function parseEmbed(source: string): ParsedEmbed | null {
+  const match = /^!\[\[([^\]]+)\]\]$/.exec(source.trim());
+  if (!match) {
+    return null;
+  }
+
+  return parseEmbedContent(match[1] ?? "", source.trim());
+}
+
+export function parseEmbedContent(
   rawContent: string,
   source = `![[${rawContent}]]`,
-): ParsedEmbed | null => {
+): ParsedEmbed | null {
   const normalizedContent = rawContent.replace(/\\+\|/g, "|");
   const separatorIndex = normalizedContent.indexOf("|");
   const targetSegment =
@@ -143,35 +174,4 @@ export const parseEmbedContent = (
     targetPath,
     width,
   };
-};
-
-export const parseEmbed = (source: string): ParsedEmbed | null => {
-  const match = /^!\[\[([^\]]+)\]\]$/.exec(source.trim());
-  if (!match) {
-    return null;
-  }
-
-  return parseEmbedContent(match[1] ?? "", source.trim());
-};
-
-export const findEmbeds = (markdown: string): ParsedEmbedToken[] => {
-  const embeds: ParsedEmbedToken[] = [];
-
-  embedPattern.lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = embedPattern.exec(markdown)) !== null) {
-    const source = match[0] ?? "";
-    const parsed = parseEmbedContent(match[1] ?? "", source);
-    if (!parsed) {
-      continue;
-    }
-
-    embeds.push({
-      ...parsed,
-      from: match.index,
-      to: match.index + source.length,
-    });
-  }
-
-  return embeds;
-};
+}

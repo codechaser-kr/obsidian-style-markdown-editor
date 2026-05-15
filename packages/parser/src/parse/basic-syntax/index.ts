@@ -1,5 +1,5 @@
-import BasicMarkdownSyntaxKind from "../../types/syntax/BasicMarkdownSyntaxKind";
 import type { BasicMarkdownSyntaxRange, HeadingSyntaxRange } from "../../types";
+import BasicMarkdownSyntaxKind from "../../types/syntax/BasicMarkdownSyntaxKind";
 
 const BOLD_ITALIC_PATTERNS = [
   /(\*\*\*)(?!\s)([^\n]*?\S)\1/g,
@@ -18,12 +18,12 @@ const ITALIC_PATTERNS = [
 ] as const;
 const STRIKETHROUGH_PATTERN = /(~~)(?!\s)([^\n]*?\S)\1/g;
 
-const addDelimitedSyntaxRanges = (
+function addDelimitedSyntaxRanges(
   lineText: string,
   lineOffset: number,
   pattern: RegExp,
   kind: BasicMarkdownSyntaxKind,
-) => {
+) {
   const ranges: BasicMarkdownSyntaxRange[] = [];
 
   pattern.lastIndex = 0;
@@ -46,33 +46,38 @@ const addDelimitedSyntaxRanges = (
   }
 
   return ranges;
-};
+}
 
-const compareBasicSyntaxRanges = (
+function compareBasicSyntaxRanges(
   left: Pick<BasicMarkdownSyntaxRange, "from" | "to">,
   right: Pick<BasicMarkdownSyntaxRange, "from" | "to">,
-) => left.from - right.from || right.to - left.to;
+) {
+  return left.from - right.from || right.to - left.to;
+}
 
-const findDelimitedSyntaxRanges = (
+function findDelimitedSyntaxRanges(
   lineText: string,
   lineOffset: number,
   patterns: readonly RegExp[],
   kind: BasicMarkdownSyntaxKind,
-) =>
-  patterns.flatMap((pattern) =>
+) {
+  return patterns.flatMap((pattern) =>
     addDelimitedSyntaxRanges(lineText, lineOffset, pattern, kind),
   );
+}
 
-const hasSyntaxOverlap = (
+function hasSyntaxOverlap(
   ranges: readonly Pick<BasicMarkdownSyntaxRange, "from" | "to">[],
   from: number,
   to: number,
-) => ranges.some((range) => from < range.to && to > range.from);
+) {
+  return ranges.some((range) => from < range.to && to > range.from);
+}
 
-export const findHeadingSyntaxRange = (
+export function findHeadingSyntaxRange(
   lineText: string,
   lineOffset = 0,
-): HeadingSyntaxRange | null => {
+): HeadingSyntaxRange | null {
   const match = HEADING_PATTERN.exec(lineText);
 
   if (!match) {
@@ -86,9 +91,9 @@ export const findHeadingSyntaxRange = (
     level,
     to: lineOffset + lineText.length,
   };
-};
+}
 
-export const findInlineSyntaxRanges = (lineText: string, lineOffset = 0) => {
+export function findInlineSyntaxRanges(lineText: string, lineOffset = 0) {
   const acceptedRanges: BasicMarkdownSyntaxRange[] = [];
   const candidates = [
     ...findDelimitedSyntaxRanges(
@@ -138,4 +143,4 @@ export const findInlineSyntaxRanges = (lineText: string, lineOffset = 0) => {
   }
 
   return acceptedRanges;
-};
+}

@@ -8,27 +8,30 @@ import {
 type InternalLinkFormatValue =
   (typeof InternalLinkFormat)[keyof typeof InternalLinkFormat];
 
-const wikiInternalLinkPattern = /\[\[([^\]]+)\]\]/g;
+const WIKI_INTERNAL_LINK_PATTERN = /\[\[([^\]]+)\]\]/g;
 
-const decodeInternalLinkTarget = (target: string) => {
+function decodeInternalLinkTarget(target: string) {
   try {
     return decodeURIComponent(target);
   } catch {
     return target;
   }
-};
+}
 
-const decodeMarkdownPathPart = (
+function decodeMarkdownPathPart(
   format: InternalLinkFormatValue,
   target: string,
-) =>
-  format === InternalLinkFormat.MARKDOWN
+) {
+  return format === InternalLinkFormat.MARKDOWN
     ? decodeInternalLinkTarget(target)
     : target;
+}
 
-const hasUriScheme = (value: string) => /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value);
+function hasUriScheme(value: string) {
+  return /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value);
+}
 
-const parseMarkdownDestination = (rawDestination: string) => {
+function parseMarkdownDestination(rawDestination: string) {
   const trimmed = rawDestination.trim();
   if (!trimmed) {
     return "";
@@ -40,13 +43,13 @@ const parseMarkdownDestination = (rawDestination: string) => {
 
   const destinationWithoutTitle = trimmed.match(/^(\S+)/);
   return destinationWithoutTitle?.[1] ?? "";
-};
+}
 
-const parsePathTarget = (
+function parsePathTarget(
   rawTarget: string,
   alias: string,
   format: InternalLinkFormatValue,
-): Omit<ParsedInternalLink, "source"> => {
+): Omit<ParsedInternalLink, "source"> {
   if (rawTarget.startsWith("##")) {
     return {
       alias,
@@ -102,49 +105,33 @@ const parsePathTarget = (
       ? InternalLinkSubpathType.BLOCK
       : InternalLinkSubpathType.HEADING,
   };
-};
+}
 
-export const parseWikiInternalLinkContent = (
-  rawContent: string,
-  source = `[[${rawContent}]]`,
-): ParsedInternalLink | null => {
-  const separatorIndex = rawContent.indexOf("|");
-  const rawTarget =
-    separatorIndex >= 0
-      ? rawContent.slice(0, separatorIndex).trim()
-      : rawContent.trim();
-  const alias =
-    separatorIndex >= 0 ? rawContent.slice(separatorIndex + 1).trim() : "";
+export function findWikiInternalLinks(
+  markdown: string,
+): ParsedInternalLinkToken[] {
+  const links: ParsedInternalLinkToken[] = [];
 
-  if (!rawTarget) {
-    return null;
+  WIKI_INTERNAL_LINK_PATTERN.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = WIKI_INTERNAL_LINK_PATTERN.exec(markdown)) !== null) {
+    const source = match[0] ?? "";
+    const parsed = parseWikiInternalLinkContent(match[1] ?? "", source);
+    if (!parsed) {
+      continue;
+    }
+
+    links.push({
+      ...parsed,
+      from: match.index,
+      to: match.index + source.length,
+    });
   }
 
-  return {
-    ...parsePathTarget(rawTarget, alias, InternalLinkFormat.WIKI),
-    source,
-  };
-};
+  return links;
+}
 
-export const parseMarkdownInternalLink = (
-  label: string,
-  rawDestination: string,
-  source = `[${label}](${rawDestination})`,
-): ParsedInternalLink | null => {
-  const destination = parseMarkdownDestination(rawDestination);
-  if (!destination || hasUriScheme(destination)) {
-    return null;
-  }
-
-  return {
-    ...parsePathTarget(destination, label.trim(), InternalLinkFormat.MARKDOWN),
-    source,
-  };
-};
-
-export const parseInternalLink = (
-  source: string,
-): ParsedInternalLink | null => {
+export function parseInternalLink(source: string): ParsedInternalLink | null {
   const trimmed = source.trim();
   const wikiMatch = /^\[\[([^\]]+)\]\]$/.exec(trimmed);
   if (wikiMatch) {
@@ -161,28 +148,42 @@ export const parseInternalLink = (
   }
 
   return null;
-};
+}
 
-export const findWikiInternalLinks = (
-  markdown: string,
-): ParsedInternalLinkToken[] => {
-  const links: ParsedInternalLinkToken[] = [];
-
-  wikiInternalLinkPattern.lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = wikiInternalLinkPattern.exec(markdown)) !== null) {
-    const source = match[0] ?? "";
-    const parsed = parseWikiInternalLinkContent(match[1] ?? "", source);
-    if (!parsed) {
-      continue;
-    }
-
-    links.push({
-      ...parsed,
-      from: match.index,
-      to: match.index + source.length,
-    });
+export function parseMarkdownInternalLink(
+  label: string,
+  rawDestination: string,
+  source = `[${label}](${rawDestination})`,
+): ParsedInternalLink | null {
+  const destination = parseMarkdownDestination(rawDestination);
+  if (!destination || hasUriScheme(destination)) {
+    return null;
   }
 
-  return links;
-};
+  return {
+    ...parsePathTarget(destination, label.trim(), InternalLinkFormat.MARKDOWN),
+    source,
+  };
+}
+
+export function parseWikiInternalLinkContent(
+  rawContent: string,
+  source = `[[${rawContent}]]`,
+): ParsedInternalLink | null {
+  const separatorIndex = rawContent.indexOf("|");
+  const rawTarget =
+    separatorIndex >= 0
+      ? rawContent.slice(0, separatorIndex).trim()
+      : rawContent.trim();
+  const alias =
+    separatorIndex >= 0 ? rawContent.slice(separatorIndex + 1).trim() : "";
+
+  if (!rawTarget) {
+    return null;
+  }
+
+  return {
+    ...parsePathTarget(rawTarget, alias, InternalLinkFormat.WIKI),
+    source,
+  };
+}

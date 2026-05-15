@@ -59,11 +59,75 @@ export default ObsidianEmbedKind;
 도메인별 `index.ts`는 해당 디렉터리의 타입을 다시 export하고,
 `src/types/index.ts`는 public type export barrel 역할을 합니다.
 
+### 네이밍
+
+이벤트 핸들러, 콜백 props, 액션, 비동기 액션 이름은
+`[Target] + Action + [State Change]` 형식으로 작성합니다.
+
+- `Target`: 문맥상 명확하거나 단순한 경우 생략할 수 있습니다.
+- `Action`: 반드시 포함합니다.
+- `State Change`: 상태 변화가 없거나 이미 명확한 경우 생략할 수 있습니다.
+
+`Target + Action` 패턴을 사용하는 이유는 아래와 같습니다.
+
+- React 공식 문서의 `onSquareClick`, `onMouseEnter` 같은 패턴과 일관됩니다.
+- 영어 복합 명사 구조로 자연스럽습니다. 예를 들어 `button click`은 버튼 클릭을
+  뜻합니다.
+- IDE 자동완성에서 대상별로 이름이 모여 탐색하기 쉽습니다.
+
+이벤트 핸들러는 `handle<Target><Action>` 형태를 사용합니다.
+
+```ts
+handleButtonClick; // O: Target + Action
+handleUserNameChange; // O: Target + Action
+handleNodeRenameComplete; // O: Target + Action + State Change
+handleClickButton; // X: Action + Target
+```
+
+콜백 props는 `on<Target><Action>` 형태를 사용합니다.
+
+```ts
+onModalClose; // O: Target + Action
+onNodeDrop; // O: Target + Action
+onRenameComplete; // O: Action + State Change, Target 생략
+onNodeRenameComplete; // O: Target + Action + State Change
+```
+
+액션 이름도 `Target + Action` 형태를 사용합니다.
+
+```ts
+tabAdd;
+tabClose;
+tabsCloseAll;
+```
+
+비동기 액션은 `Thunk` 접미사를 붙일 수 있습니다.
+
+```ts
+tabOpenThunk;
+workspaceSplitThunk;
+```
+
+Getter, setter, boolean 체크 함수는 표준 관용 표현을 우선합니다.
+
+```ts
+getAction;
+getBookmarkAction;
+getState;
+
+setBookmarkState;
+setCount;
+setState;
+
+isDescendant;
+isExpanded;
+isLoading;
+```
+
 ### 코드 정렬
 
-파일 내부 선언은 역할별로 묶고, 각 묶음 안에서는 이름순으로 정렬합니다.
-
-빈 줄은 역할이 바뀌는 지점에만 둡니다.
+코드 정렬은 선언을 역할별 묶음으로 나누고, 각 묶음 안에서는 이름순으로
+정렬하는 것을 기본으로 합니다. 빈 줄은 역할이 바뀌는 지점에만 둡니다.
 
 - 서로 다른 선언 묶음 사이에는 빈 줄을 둡니다.
 - 같은 묶음 안의 같은 종류 선언 사이에는 빈 줄을 두지 않습니다.
@@ -71,10 +135,13 @@ export default ObsidianEmbedKind;
   구분합니다.
 - Prettier가 허용하는 빈 줄이어도 위 기준과 맞지 않으면 제거합니다.
 
-선언 묶음은 아래 순서로 배치합니다.
+#### .ts 파일
+
+순수 TypeScript 파일의 선언 묶음은 아래 순서로 배치합니다.
 
 1. import
    - 외부 import와 프로젝트 내부 import를 분리합니다.
+   - 두 import 그룹 사이에만 빈 줄을 둡니다.
    - 각 그룹 안의 import문은 `from` path를 기준으로 이름순 정렬합니다.
    - 타입 전용 import는 가능하면 `type`으로 분리합니다.
 2. 타입
@@ -90,6 +157,61 @@ export default ObsidianEmbedKind;
 6. 함수
    - 내부 전용 함수와 외부 공개 함수를 구분합니다.
 
+#### .tsx 파일
+
+TSX 파일은 React 컴포넌트의 읽기 흐름을 우선합니다. 파일 내부 선언은 아래
+순서로 배치합니다.
+
+1. import
+   - 외부 import와 프로젝트 내부 import를 분리합니다.
+   - 두 import 그룹 사이에만 빈 줄을 둡니다.
+   - 각 그룹 안의 import문은 `from` path를 기준으로 이름순 정렬합니다.
+   - 타입 전용 import는 가능하면 `type`으로 분리합니다.
+2. 타입
+   - 컴포넌트 props 타입은 해당 컴포넌트 바로 위에 둡니다.
+   - 여러 컴포넌트가 공유하는 타입은 import 다음의 타입 묶음에 둡니다.
+   - 내부 전용 타입과 외부 공개 타입을 구분합니다.
+3. 상수
+   - 컴포넌트 렌더링과 무관한 정적 설정값을 둡니다.
+   - 변수와 구분되도록 `UPPER_SNAKE_CASE`를 사용합니다.
+4. 보조 함수
+   - React hook을 사용하지 않는 순수 보조 함수를 둡니다.
+   - 내부 전용 함수와 외부 공개 함수를 구분합니다.
+5. 보조 컴포넌트
+   - 파일 내부에서만 쓰는 작은 컴포넌트를 둡니다.
+   - props 타입은 각 보조 컴포넌트 바로 위에 둡니다.
+6. 주 컴포넌트
+   - 파일명과 같은 public 컴포넌트를 마지막에 둡니다.
+   - props 타입은 주 컴포넌트 바로 위에 둡니다.
+
+컴포넌트 내부 선언은 아래 순서로 배치합니다.
+
+1. 외부 hook
+   - `useState`, `useMemo`, `useCallback`, `useEffect`를 제외한 라이브러리 hook을
+     먼저 둡니다.
+2. 커스텀 hook
+   - 프로젝트 내부 hook을 둡니다.
+3. 단순 변수
+   - 의존성 배열을 갖지 않는 지역 값을 둡니다.
+   - 배열, 객체, 계산식이 포함될 수 있습니다.
+   - 참조 안정성이나 고비용 계산 때문에 memoization이 필요하면 `useMemo`
+     묶음으로 이동합니다.
+4. 지역 보조 함수
+   - 의존성 배열을 갖지 않는 컴포넌트 내부 함수를 둡니다.
+   - 이벤트와 직접 연결되는 함수는 이벤트 핸들러 묶음에 둡니다.
+5. `useMemo`
+   - 의존성 배열을 갖는 memoized 값을 둡니다.
+6. 비이벤트 `useCallback`
+   - 이벤트와 직접 연결되지 않는 memoized callback을 둡니다.
+7. 이벤트 핸들러
+   - 이벤트 처리 함수는 `useCallback` 사용 여부와 관계없이 이 묶음에 둡니다.
+   - 이름은 네이밍 컨벤션의 `Target + Action` 패턴을 따릅니다.
+8. `useEffect`
+   - 앞선 지역 값, 함수, memoized callback, 이벤트 핸들러를 의존성으로 가질 수
+     있으므로 렌더링 직전에 둡니다.
+9. 렌더링
+   - `return` 문을 마지막에 둡니다.
+
 ### 테스트 작성
 
 이 프로젝트의 테스트 코드는 **React Testing Library**의 공식 철학과 권장
@@ -99,7 +221,7 @@ export default ObsidianEmbedKind;
 >
 > "테스트는 사용자 경험을 최대한 가깝게 시뮬레이션해야 한다."
 
-#### 5.1 기본 원칙
+#### 기본 원칙
 
 - Vitest를 테스트 러너로 사용하고 React Testing Library를 사용해서 작성할 것
 - 모든 새로운 기능에는 단위 테스트를 작성할 것
@@ -107,7 +229,7 @@ export default ObsidianEmbedKind;
 - 단일 테스트에서 UI 변화로 검증이 어렵거나 내부 구현 의존이 불가피한 경우,
   **통합 테스트로 격상**하여 사용자 흐름 기준으로 검증할 것
 
-#### 5.2 사용자 관점 테스트
+#### 사용자 관점 테스트
 
 - 실제 사용자처럼 **텍스트 / label / role** 기준으로 요소를 찾습니다.
 - UI 렌더링 결과를 기반으로 검증
@@ -115,7 +237,7 @@ export default ObsidianEmbedKind;
 - 함수 호출 여부 검사는 테스트하지 않습니다.
 - 스타일 클래스명 변경 여부 검사는 하지 않습니다.
 
-##### 5.2.1 비UI 계층 예외
+##### 비UI 계층 예외
 
 - `repository`, `codec`, `adapter`, 순수 함수 유틸리티처럼 **UI를 직접 가지지
   않는 계층**은 내부 구현 의존 테스트를 허용합니다.
@@ -126,7 +248,7 @@ export default ObsidianEmbedKind;
   테스트만으로 끝내지 말고, 가능한 경우 **UI와 묶인 통합 테스트**를 함께
   작성합니다.
 
-#### 5.3 쿼리 우선순위
+#### 쿼리 우선순위
 
 요소 탐색 시 아래 우선순위를 반드시 지킵니다:
 
@@ -136,7 +258,7 @@ export default ObsidianEmbedKind;
 4. `getByText`
 5. `getByTestId` (⚠️ 마지막 수단)
 
-#### 5.4 비동기 처리
+#### 비동기 처리
 
 - 비동기 요소 검색 시 → `findBy*`
 - `await screen.findByRole(...)` 형태
@@ -200,7 +322,7 @@ export default ObsidianEmbedKind;
 
 - 불필요한 `waitFor` 남용 금지
 
-#### 5.5 테스트 fixtures 작성 지침
+#### 테스트 fixtures 작성 지침
 
 1. 테스트에서 상태/데이터를 조합하지 말고, 필요한 상태는 fixtures에 명시적으로
    정의합니다.
@@ -234,7 +356,7 @@ export default ObsidianEmbedKind;
     - `data.ts`: API 응답 이외의 데이터 모킹
     - `initialState.ts`: 상태(스토어) 모킹
 
-#### 5.6 fixtures 상세 예시
+#### fixtures 상세 예시
 
 **1) `response.ts` (API 응답용 데이터)**
 
@@ -390,7 +512,7 @@ export const stateWithNestedProgramActiveTab: Partial<RootState> = {
 };
 ```
 
-#### 5.7 이벤트 처리
+#### 이벤트 처리
 
 - `fireEvent` → 낮은 수준의 DOM 이벤트, 비권장
 - `userEvent` → 실제 사용자의 입력과 클릭 동작을 시뮬레이션 (공식 권장)
@@ -400,17 +522,17 @@ await userEvent.type(input, "Hello");
 await userEvent.click(button);
 ```
 
-#### 5.8 접근성 중심
+#### 접근성 중심
 
 - role, aria-label 등 접근성 기준으로 요소 찾기
 - 텍스트 기반보다 우선
 
-#### 5.9 Mock 최소화
+#### Mock 최소화
 
 - 네트워크 요청만 mock
 - React 내부 훅, DOM API, 컴포넌트 내부 구현에 대해서는 mock 금지
 
-#### 5.10 Snapshot 테스트 금지
+#### Snapshot 테스트 금지
 
 snapshot 테스트의 문제:
 
@@ -420,7 +542,7 @@ snapshot 테스트의 문제:
 
 스냅샷 대신 **사용자가 실제로 보게 되는 결과**를 명확히 검증하세요.
 
-#### 5.11 DnD 테스트 예외
+#### DnD 테스트 예외
 
 ##### 예외: react-dnd TestBackend 사용 시 handler id/data 속성 접근
 
@@ -453,7 +575,7 @@ await act(async () => {
 expect(screen.getByText("항목 A")).toBeInTheDocument();
 ```
 
-#### 5.12 act() 직접 사용 금지
+#### act() 직접 사용 금지
 
 - `userEvent`, `fireEvent` 등을 사용할 때는 RTL이 자동 처리하므로 `act()`가 필요
   없습니다.
@@ -514,7 +636,7 @@ await act(async () => {
 expect(screen.getAllByRole("tab")[0]).toHaveTextContent("Tab B");
 ```
 
-#### 5.13 테스트는 시나리오 중심으로 작성
+#### 테스트는 시나리오 중심으로 작성
 
 - "상황(Given) → 행동(When) → 결과(Then)" 순서로 작성하기
 - 테스트 설명은 명확한 문장으로
@@ -538,7 +660,7 @@ describe("MyForm", () => {
 });
 ```
 
-#### 5.14 테스트 케이스 이름 작성 기준
+#### 테스트 케이스 이름 작성 기준
 
 테스트 케이스 이름(`it()`의 첫 번째 인자)은 **사용자가 볼 수 있는 UI 변화나
 사용자 경험**을 중심으로 작성해야 합니다.
@@ -601,12 +723,12 @@ it("날짜를 선택하면 해당 셀만 선택 상태가 변경된다", async (
 - [ ] 테스트 이름에 "~ 해야 함", "~ 되어야 함" 같은 불확실한 표현이 없는가?
 - [ ] 테스트 이름만 봐도 어떤 사용자 시나리오를 테스트하는지 알 수 있는가?
 
-#### 5.15 Vitest `useFakeTimers` 사용 시 주의사항
+#### Vitest `useFakeTimers` 사용 시 주의사항
 
 타이머/시간 기반 로직을 테스트할 때 `vi.useFakeTimers()`를 사용할 수 있습니다.
 아래 규칙을 **반드시** 지켜주세요.
 
-##### 1. 테스트 단위 안에서만 fake timers 사용 및 `globalThis.jest` 설정
+##### 테스트 단위 안에서만 fake timers 사용 및 `globalThis.jest` 설정
 
 - 각 테스트에서 필요할 때만 `vi.useFakeTimers()`를 호출합니다.
 - 테스트가 끝나면 반드시 `vi.useRealTimers()`로 복구합니다.
@@ -638,7 +760,7 @@ afterEach(() => {
 });
 ```
 
-##### 2. Async 버전 타이머 실행 함수 사용
+##### Async 버전 타이머 실행 함수 사용
 
 - React/React Query/Promise 기반 코드와 함께 사용할 때는
   - `vi.runAllTimersAsync()`
@@ -648,7 +770,7 @@ afterEach(() => {
 await vi.advanceTimersByTimeAsync(1000);
 ```
 
-##### 3. `waitFor`와 fake timers를 같이 쓰지 않기
+##### `waitFor`와 fake timers를 같이 쓰지 않기
 
 - `useFakeTimers()` 활성화 상태에서 `waitFor`를 사용하면 deadlock이 발생할 수
   있습니다.
@@ -665,7 +787,7 @@ await vi.runAllTimersAsync();
 expect(...).toBeInTheDocument();
 ```
 
-##### 4. Promise/마이크로태스크는 타이머 advance만으로 즉시 처리되지 않을 수 있음
+##### Promise/마이크로태스크는 타이머 advance만으로 즉시 처리되지 않을 수 있음
 
 - 타이머 콜백 내부에서 Promise를 사용하는 경우,
   - `await vi.runAllTimersAsync();`
@@ -673,7 +795,7 @@ expect(...).toBeInTheDocument();
 - 필요 시 한 번 더 `await Promise.resolve();` 또는 `await new Promise(setImmediate)`
   같은 "마이크로태스크 flush"를 넣을 수 있습니다.
 
-##### 5. 시간/Date 기반 로직은 `setSystemTime`으로 명시적으로 제어
+##### 시간/Date 기반 로직은 `setSystemTime`으로 명시적으로 제어
 
 - 테스트에서 현재 시간을 가정해야 할 때는
 
@@ -684,7 +806,7 @@ vi.setSystemTime(new Date("2025-01-01T00:00:00Z"));
 - 시간을 진행시키고 싶다면 `advanceTimersByTimeAsync`로 이동시키고, 그 이후 DOM을
   검증합니다.
 
-##### 6. React Query처럼 타이머 많이 쓰는 라이브러리와 함께 사용할 때
+##### React Query처럼 타이머 많이 쓰는 라이브러리와 함께 사용할 때
 
 - 테스트에서 예측 가능한 동작을 위해 필요하다면 QueryClient 기본 옵션에서
   retry/staleTime 등을 조정합니다.
@@ -702,7 +824,7 @@ const queryClient = new QueryClient({
 
 - 그 후 `vi.runAllTimersAsync()` + DOM 검증 패턴을 사용합니다.
 
-##### 7. `useFakeTimers` 환경에서 `userEvent` 사용 (⚠️ 중요)
+##### `useFakeTimers` 환경에서 `userEvent` 사용 (⚠️ 중요)
 
 - `vi.useFakeTimers()`가 사용되는 환경에서 `userEvent`를 사용할 때에는
   `userEvent.setup()`에 `delay: null` 옵션을 제공해야 합니다.

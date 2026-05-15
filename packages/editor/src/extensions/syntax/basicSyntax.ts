@@ -13,7 +13,23 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
-const basicSyntaxDecorations = {
+class BasicSyntaxView {
+  decorations: DecorationSet;
+
+  constructor(view: EditorView) {
+    this.decorations = buildDecorations(view);
+  }
+
+  update(update: ViewUpdate) {
+    if (!update.docChanged && !update.viewportChanged) {
+      return;
+    }
+
+    this.decorations = buildDecorations(update.view);
+  }
+}
+
+const BASIC_SYNTAX_DECORATIONS = {
   [BasicMarkdownSyntaxKind.BOLD]: Decoration.mark({
     class: "ose-markdown-bold",
   }),
@@ -34,15 +50,7 @@ const basicSyntaxDecorations = {
   }),
 } satisfies Record<BasicMarkdownSyntaxKind, Decoration>;
 
-const createHeadingDecoration = (level: number) =>
-  Decoration.line({
-    attributes: {
-      "data-ose-heading-level": String(level),
-    },
-    class: `ose-markdown-heading ose-markdown-heading-${level}`,
-  });
-
-const buildDecorations = (view: EditorView) => {
+function buildDecorations(view: EditorView) {
   const decorations: Array<Range<Decoration>> = [];
   const scannedLineFroms = new Set<number>();
 
@@ -64,9 +72,18 @@ const buildDecorations = (view: EditorView) => {
   }
 
   return Decoration.set(decorations, true);
-};
+}
 
-const getBasicSyntaxDecorations = (lineText: string, lineOffset: number) => {
+function createHeadingDecoration(level: number) {
+  return Decoration.line({
+    attributes: {
+      "data-ose-heading-level": String(level),
+    },
+    class: `ose-markdown-heading ose-markdown-heading-${level}`,
+  });
+}
+
+function getBasicSyntaxDecorations(lineText: string, lineOffset: number) {
   const decorations: Array<Range<Decoration>> = [];
   const heading = findHeadingSyntaxRange(lineText, lineOffset);
 
@@ -78,27 +95,11 @@ const getBasicSyntaxDecorations = (lineText: string, lineOffset: number) => {
 
   for (const range of findInlineSyntaxRanges(lineText, lineOffset)) {
     decorations.push(
-      basicSyntaxDecorations[range.kind].range(range.from, range.to),
+      BASIC_SYNTAX_DECORATIONS[range.kind].range(range.from, range.to),
     );
   }
 
   return decorations;
-};
-
-class BasicSyntaxView {
-  decorations: DecorationSet;
-
-  constructor(view: EditorView) {
-    this.decorations = buildDecorations(view);
-  }
-
-  update(update: ViewUpdate) {
-    if (!update.docChanged && !update.viewportChanged) {
-      return;
-    }
-
-    this.decorations = buildDecorations(update.view);
-  }
 }
 
 export const basicSyntaxExtension = (): Extension =>
