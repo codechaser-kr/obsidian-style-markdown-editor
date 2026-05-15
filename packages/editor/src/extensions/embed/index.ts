@@ -1,0 +1,1 @@
+export { embedExtension } from "./embedExtension";

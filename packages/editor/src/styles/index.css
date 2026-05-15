@@ -2,6 +2,7 @@
 @import "./editor.css";
 @import "./live-preview.css";
 @import "./block-syntax.css";
+@import "./embed.css";
 @import "./syntax.css";
 
 @tailwind base;

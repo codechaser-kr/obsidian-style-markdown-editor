@@ -3,6 +3,7 @@ import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
+import { embedExtension } from "../extensions/embed";
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
 import { blockSyntaxExtension } from "../extensions/syntax/blockSyntax";
@@ -32,18 +33,24 @@ export function MarkdownEditor({
   editorClassName,
   onChange,
   readOnly = false,
+  resolveEmbedUrl,
   value,
 }: MarkdownEditorProps) {
   const editableCompartmentRef = useRef(new Compartment());
   const editorRootRef = useRef<HTMLDivElement | null>(null);
   const onChangeRef = useRef(onChange);
   const readOnlyCompartmentRef = useRef(new Compartment());
+  const resolveEmbedUrlRef = useRef(resolveEmbedUrl);
   const valueRef = useRef(value);
   const viewRef = useRef<EditorView | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
+
+  useEffect(() => {
+    resolveEmbedUrlRef.current = resolveEmbedUrl;
+  }, [resolveEmbedUrl]);
 
   useEffect(() => {
     valueRef.current = value;
@@ -64,6 +71,9 @@ export function MarkdownEditor({
         blockSyntaxExtension(),
         basicSyntaxExtension(),
         extendedSyntaxExtension(),
+        embedExtension({
+          resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
+        }),
         markdownSourceVisibilityExtension(),
         EditorView.contentAttributes.of({
           "aria-label": "Markdown editor",
