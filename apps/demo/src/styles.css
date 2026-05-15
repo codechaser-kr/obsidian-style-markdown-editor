@@ -97,8 +97,38 @@ input {
 .demo-workbench {
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: 220px minmax(0, 1fr) 220px;
   width: min(1180px, 100%);
+}
+
+.demo-documents {
+  align-self: start;
+  background: var(--ose-editor-bg);
+  border: 1px solid var(--ose-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 12rem;
+  padding: 8px;
+}
+
+.demo-document-button {
+  background: transparent;
+  border: 0;
+  color: var(--ose-muted);
+  cursor: pointer;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.demo-document-button[aria-current="page"] {
+  background: var(--ose-selection-bg);
+  color: var(--ose-fg);
+}
+
+.demo-document-button:hover {
+  background: var(--ose-code-bg);
+  color: var(--ose-fg);
 }
 
 .demo-editor {
