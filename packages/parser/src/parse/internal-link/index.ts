@@ -3,7 +3,7 @@ import {
   InternalLinkSubpathType,
   type ParsedInternalLink,
   type ParsedInternalLinkToken,
-} from "./types";
+} from "../../types";
 
 type InternalLinkFormatValue =
   (typeof InternalLinkFormat)[keyof typeof InternalLinkFormat];

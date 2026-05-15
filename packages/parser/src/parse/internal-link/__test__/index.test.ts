@@ -4,8 +4,8 @@ import {
   findWikiInternalLinks,
   parseInternalLink,
   parseMarkdownInternalLink,
-} from "./parseInternalLink";
-import { InternalLinkFormat, InternalLinkSubpathType } from "./types";
+} from "../index";
+import { InternalLinkFormat, InternalLinkSubpathType } from "../../../types";
 
 describe("parseInternalLink", () => {
   it("parses wiki links with heading and alias", () => {

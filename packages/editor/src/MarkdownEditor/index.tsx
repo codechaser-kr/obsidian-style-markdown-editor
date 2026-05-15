@@ -4,6 +4,7 @@ import { EditorView } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
+import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
 import type {
   MarkdownEditorActions,
   ResolveEmbedUrl,
@@ -58,6 +59,7 @@ export function MarkdownEditor({
         markdown(),
         readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
+        basicSyntaxExtension(),
         markdownSourceVisibilityExtension(),
         EditorView.contentAttributes.of({
           "aria-label": "Markdown editor",

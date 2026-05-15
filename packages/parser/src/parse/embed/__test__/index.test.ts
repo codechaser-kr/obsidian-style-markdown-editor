@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { findEmbeds, parseEmbed } from "./parseEmbed";
-import { ObsidianEmbedKind } from "./types";
+import { findEmbeds, parseEmbed } from "../index";
+import { ObsidianEmbedKind } from "../../../types";
 
 describe("parseEmbed", () => {
   it("parses pdf fragments and labels", () => {

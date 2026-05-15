@@ -72,4 +72,18 @@ describe("MarkdownEditor", () => {
 
     expect(screen.getByLabelText("현재 값").textContent).toBe("Hello");
   });
+
+  it("기본 인라인 문법에 표시 class를 적용한다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"# Heading\n\n**bold** `code`"} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".ose-markdown-heading-1")).not.toBeNull();
+      expect(container.querySelector(".ose-markdown-bold")).not.toBeNull();
+      expect(
+        container.querySelector(".ose-markdown-inline-code"),
+      ).not.toBeNull();
+    });
+  });
 });

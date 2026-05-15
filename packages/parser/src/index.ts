@@ -1,15 +1,22 @@
-export { findEmbeds, parseEmbed, parseEmbedContent } from "./parseEmbed";
+export {
+  findHeadingSyntaxRange,
+  findInlineSyntaxRanges,
+} from "./parse/basic-syntax";
+export { findEmbeds, parseEmbed, parseEmbedContent } from "./parse/embed";
 export {
   findWikiInternalLinks,
   parseInternalLink,
   parseMarkdownInternalLink,
   parseWikiInternalLinkContent,
-} from "./parseInternalLink";
-export { findTags, parseTag } from "./parseTag";
+} from "./parse/internal-link";
+export { findTags, parseTag } from "./parse/tag";
 export {
+  BasicMarkdownSyntaxKind,
   InternalLinkFormat,
   InternalLinkSubpathType,
   ObsidianEmbedKind,
+  type BasicMarkdownSyntaxRange,
+  type HeadingSyntaxRange,
   type ParsedEmbed,
   type ParsedEmbedToken,
   type ParsedInternalLink,

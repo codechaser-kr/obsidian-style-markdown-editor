@@ -28,8 +28,8 @@
     "format": "yarn parser format && yarn editor format && yarn demo format",
     "lint": "yarn parser lint && yarn editor lint && yarn demo lint",
     "parser": "yarn workspace @codechaser-kr/obsidian-markdown-parser",
-    "test": "yarn parser test && yarn editor test",
-    "typecheck": "yarn parser typecheck && yarn editor typecheck && yarn demo typecheck"
+    "test": "yarn parser build && yarn parser test && yarn editor test",
+    "typecheck": "yarn parser build && yarn editor build:js && yarn parser typecheck && yarn editor typecheck && yarn demo typecheck"
   },
   "type": "module",
   "version": "0.0.0",

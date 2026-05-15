@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findTags, parseTag } from "./parseTag";
+import { findTags, parseTag } from "../index";
 
 describe("findTags", () => {
   it("finds nested unicode tags", () => {
