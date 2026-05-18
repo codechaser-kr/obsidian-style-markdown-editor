@@ -3,6 +3,7 @@ import {
   type ExtendedMarkdownSyntaxRange,
   type MarkdownSyntaxContextRange,
 } from "@/types";
+import { getLineInfos, type LineInfo } from "@/utils/line";
 
 import {
   findWikiInternalLinks,
@@ -14,12 +15,6 @@ import {
 } from "../syntax-context";
 import { isMarkdownSyntaxEscaped } from "../markdown-escape";
 import { findTags } from "../tag";
-
-interface LineInfo {
-  from: number;
-  text: string;
-  to: number;
-}
 
 const BLOCK_MATH_LINE_PATTERN = /^ {0,3}\$\$\s*$/;
 const EXTERNAL_LINK_PATTERN = /\[([^\]\n]+)\]\(([^)\n]+)\)/g;
@@ -293,27 +288,6 @@ function findWikiInternalLinkRanges(
       kind: ExtendedMarkdownSyntaxKind.INTERNAL_LINK,
       to: link.to,
     }));
-}
-
-function getLineInfos(markdown: string) {
-  const lines: LineInfo[] = [];
-  const parts = markdown.split("\n");
-  let from = 0;
-
-  for (let index = 0; index < parts.length; index += 1) {
-    const text = parts[index] ?? "";
-    const to = from + text.length;
-
-    lines.push({
-      from,
-      text,
-      to,
-    });
-
-    from = to + 1;
-  }
-
-  return lines;
 }
 
 export function findExtendedSyntaxRanges(markdown: string) {

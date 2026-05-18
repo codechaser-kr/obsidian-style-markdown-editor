@@ -3,18 +3,13 @@ import {
   MarkdownSyntaxContextKind,
   type MarkdownSyntaxContextRange,
 } from "@/types";
+import { getLineInfos } from "@/utils/line";
 
 import { findInlineSyntaxRanges } from "../basic-syntax";
 import { findCodeBlockRanges } from "../block-syntax";
 
 interface FindMarkdownSyntaxContextRangesOptions {
   includeInlineCode?: boolean;
-}
-
-interface LineInfo {
-  from: number;
-  text: string;
-  to: number;
 }
 
 function compareMarkdownSyntaxContextRanges(
@@ -49,26 +44,6 @@ function findInlineCodeContextRanges(
   }
 
   return ranges;
-}
-
-function getLineInfos(markdown: string) {
-  const lines: LineInfo[] = [];
-  const parts = markdown.split("\n");
-  let from = 0;
-
-  for (const text of parts) {
-    const to = from + text.length;
-
-    lines.push({
-      from,
-      text,
-      to,
-    });
-
-    from = to + 1;
-  }
-
-  return lines;
 }
 
 export function findMarkdownSyntaxContextRanges(
