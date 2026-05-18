@@ -2,7 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import MarkdownSourceRangeKind from "@/types/markdownSource/MarkdownSourceRangeKind";
+import { MarkdownSourceRangeKind, type MarkdownSourceRange } from "@/types";
 
 import { SourceButtonWidget } from "../SourceButtonWidget";
 
@@ -62,7 +62,7 @@ describe("SourceButtonWidget", () => {
   });
 
   it("동일 source range widget을 같은 widget으로 판단한다", () => {
-    const sourceRange = {
+    const sourceRange: MarkdownSourceRange = {
       kind: MarkdownSourceRangeKind.EMPHASIS,
       sourceFrom: 0,
       sourceTo: 4,

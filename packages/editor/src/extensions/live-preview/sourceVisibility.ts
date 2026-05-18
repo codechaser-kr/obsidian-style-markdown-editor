@@ -16,7 +16,7 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
-import { MarkdownSourceRangeKind, type MarkdownSourceRange } from "@/types";
+import type { MarkdownSourceRange } from "@/types";
 
 class SourceVisibilityView {
   decorations: DecorationSet;
@@ -96,9 +96,9 @@ const findVisibleMarkdownSourceRanges = (view: EditorView) => {
 export const findMarkdownSourceRangesInLine = (
   lineText: string,
   lineOffset = 0,
-) =>
+): MarkdownSourceRange[] =>
   findBasicMarkdownSourceRangesInLine(lineText, lineOffset).map((range) => ({
-    kind: range.kind as MarkdownSourceRangeKind,
+    kind: range.kind,
     sourceFrom: range.sourceFrom,
     sourceTo: range.sourceTo,
     syntaxFrom: range.syntaxFrom,

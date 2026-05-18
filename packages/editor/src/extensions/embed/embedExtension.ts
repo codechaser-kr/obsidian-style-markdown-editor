@@ -8,12 +8,12 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
-import type {
-  MarkdownEditorActions,
-  ResolveEmbedUrl,
-  ResolvePdfData,
+import {
+  MarkdownSourceRangeKind,
+  type MarkdownEditorActions,
+  type ResolveEmbedUrl,
+  type ResolvePdfData,
 } from "@/types";
-import MarkdownSourceRangeKind from "@/types/markdownSource/MarkdownSourceRangeKind";
 import { isRangeVisible } from "@/utils/range";
 
 import { EmbedWidget } from "./EmbedWidget";
