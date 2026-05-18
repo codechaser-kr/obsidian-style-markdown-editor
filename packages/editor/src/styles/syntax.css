@@ -71,8 +71,8 @@
   border-left: 3px solid
     var(--markdown-editor-footnote-border, rgba(122, 162, 247, 0.28));
   color: var(
-    --markdown-editor-foreground,
-    var(--markdown-editor-footnote-foreground, #7aa2f7)
+    --markdown-editor-footnote-foreground,
+    var(--markdown-editor-foreground, #d7dae0)
   );
   padding-inline-start: 0.75rem;
 }
