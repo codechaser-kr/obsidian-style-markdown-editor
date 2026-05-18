@@ -308,15 +308,19 @@ export function findHeadingSyntaxRange(
   };
 }
 
+export function findInlineCodeSyntaxRanges(lineText: string, lineOffset = 0) {
+  return findDelimitedSyntaxRanges(
+    lineText,
+    lineOffset,
+    [INLINE_CODE_PATTERN],
+    BasicMarkdownSyntaxKind.INLINE_CODE,
+  );
+}
+
 export function findInlineSyntaxRanges(lineText: string, lineOffset = 0) {
   const acceptedRanges: BasicMarkdownSyntaxRange[] = [];
   const candidates = [
-    ...findDelimitedSyntaxRanges(
-      lineText,
-      lineOffset,
-      [INLINE_CODE_PATTERN],
-      BasicMarkdownSyntaxKind.INLINE_CODE,
-    ),
+    ...findInlineCodeSyntaxRanges(lineText, lineOffset),
     ...findDelimitedSyntaxRanges(
       lineText,
       lineOffset,

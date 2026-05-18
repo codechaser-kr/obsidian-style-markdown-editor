@@ -1,11 +1,10 @@
 import {
-  BasicMarkdownSyntaxKind,
   MarkdownSyntaxContextKind,
   type MarkdownSyntaxContextRange,
 } from "@/types";
 import { getLineInfos } from "@/utils/line";
 
-import { findInlineSyntaxRanges } from "../basic-syntax";
+import { findInlineCodeSyntaxRanges } from "../basic-syntax";
 import { findCodeBlockRanges } from "../block-syntax";
 
 interface FindMarkdownSyntaxContextRangesOptions {
@@ -30,11 +29,7 @@ function findInlineCodeContextRanges(
       continue;
     }
 
-    for (const range of findInlineSyntaxRanges(line.text, line.from)) {
-      if (range.kind !== BasicMarkdownSyntaxKind.INLINE_CODE) {
-        continue;
-      }
-
+    for (const range of findInlineCodeSyntaxRanges(line.text, line.from)) {
       ranges.push({
         from: range.from,
         kind: MarkdownSyntaxContextKind.INLINE_CODE,
