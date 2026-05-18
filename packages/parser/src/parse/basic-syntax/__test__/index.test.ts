@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { findHeadingSyntaxRange, findInlineSyntaxRanges } from "../index";
+import {
+  findBasicMarkdownSourceRangesInLine,
+  findHeadingSyntaxRange,
+  findInlineSyntaxRanges,
+} from "../index";
 
 describe("parse basic syntax", () => {
   it("heading line range와 level을 찾는다", () => {
@@ -22,6 +26,69 @@ describe("parse basic syntax", () => {
         from: 11,
         kind: "BOLD",
         to: 19,
+      },
+    ]);
+  });
+
+  it("heading과 inline delimiter source range를 찾는다", () => {
+    expect(
+      findBasicMarkdownSourceRangesInLine("## Heading **bold** `code`", 10),
+    ).toEqual([
+      {
+        kind: "HEADING",
+        sourceFrom: 10,
+        sourceTo: 12,
+        syntaxFrom: 10,
+        syntaxTo: 36,
+      },
+      {
+        kind: "EMPHASIS",
+        sourceFrom: 21,
+        sourceTo: 23,
+        syntaxFrom: 21,
+        syntaxTo: 29,
+      },
+      {
+        kind: "EMPHASIS",
+        sourceFrom: 27,
+        sourceTo: 29,
+        syntaxFrom: 21,
+        syntaxTo: 29,
+      },
+      {
+        kind: "CODE",
+        sourceFrom: 30,
+        sourceTo: 31,
+        syntaxFrom: 30,
+        syntaxTo: 36,
+      },
+      {
+        kind: "CODE",
+        sourceFrom: 35,
+        sourceTo: 36,
+        syntaxFrom: 30,
+        syntaxTo: 36,
+      },
+    ]);
+  });
+
+  it("중첩된 inline source range는 바깥 delimiter만 찾는다", () => {
+    expect(
+      findBasicMarkdownSourceRangesInLine("**bold and *nested* text**", 0),
+    ).toEqual([
+      {
+        kind: "EMPHASIS",
+        sourceFrom: 0,
+        sourceTo: 2,
+        syntaxFrom: 0,
+        syntaxTo: 26,
+      },
+      {
+        kind: "EMPHASIS",
+        sourceFrom: 24,
+        sourceTo: 26,
+        syntaxFrom: 0,
+        syntaxTo: 26,
       },
     ]);
   });
@@ -57,6 +124,15 @@ describe("parse basic syntax", () => {
         to: 19,
       },
     ]);
+  });
+
+  it("이스케이프된 inline delimiter는 source range로 처리하지 않는다", () => {
+    expect(
+      findBasicMarkdownSourceRangesInLine(
+        "\\**bold** \\*italic* \\==mark== \\~~gone~~ \\`code`",
+        0,
+      ),
+    ).toEqual([]);
   });
 
   it("기본 inline syntax range를 위치순으로 찾는다", () => {

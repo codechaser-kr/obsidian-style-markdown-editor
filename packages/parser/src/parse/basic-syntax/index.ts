@@ -1,5 +1,7 @@
 import {
+  BasicMarkdownSourceRangeKind,
   BasicMarkdownSyntaxKind,
+  type BasicMarkdownSourceRange,
   type BasicMarkdownSyntaxRange,
   type HeadingSyntaxRange,
 } from "@/types";
@@ -26,6 +28,54 @@ const ITALIC_PATTERNS = [
 ] as const;
 const STRIKETHROUGH_PATTERN = /(~~)(?!\s)([^\n]*?\S)\1/g;
 
+function addDelimitedSourceRanges(
+  lineText: string,
+  lineOffset: number,
+  pattern: RegExp,
+  kind: BasicMarkdownSourceRangeKind,
+) {
+  const ranges: BasicMarkdownSourceRange[] = [];
+
+  pattern.lastIndex = 0;
+
+  for (const match of lineText.matchAll(pattern)) {
+    const marker = match[1] ?? "";
+    const matchedText = match[0] ?? "";
+    const matchIndex = match.index ?? 0;
+
+    if (
+      !marker ||
+      !matchedText ||
+      !isDelimitedSyntaxMatch(lineText, matchIndex, matchedText, marker)
+    ) {
+      continue;
+    }
+
+    const sourceFrom = lineOffset + matchIndex;
+    const sourceTo = sourceFrom + matchedText.length;
+    const endMarkerFrom = sourceTo - marker.length;
+
+    ranges.push(
+      {
+        kind,
+        sourceFrom,
+        sourceTo: sourceFrom + marker.length,
+        syntaxFrom: sourceFrom,
+        syntaxTo: sourceTo,
+      },
+      {
+        kind,
+        sourceFrom: endMarkerFrom,
+        sourceTo,
+        syntaxFrom: sourceFrom,
+        syntaxTo: sourceTo,
+      },
+    );
+  }
+
+  return ranges;
+}
+
 function addDelimitedSyntaxRanges(
   lineText: string,
   lineOffset: number,
@@ -44,22 +94,13 @@ function addDelimitedSyntaxRanges(
       continue;
     }
 
-    const from = lineOffset + matchIndex;
     const marker = match[1] ?? "";
-    const endMarkerIndex = matchIndex + matchedText.length - marker.length;
 
-    if (
-      !isMarkdownDelimiterBoundary(
-        lineText,
-        matchIndex,
-        endMarkerIndex,
-        marker,
-      ) ||
-      isMarkdownSyntaxEscaped(lineText, matchIndex) ||
-      isMarkdownSyntaxEscaped(lineText, endMarkerIndex)
-    ) {
+    if (!isDelimitedSyntaxMatch(lineText, matchIndex, matchedText, marker)) {
       continue;
     }
+
+    const from = lineOffset + matchIndex;
 
     ranges.push({
       from,
@@ -71,11 +112,29 @@ function addDelimitedSyntaxRanges(
   return ranges;
 }
 
+function compareBasicSourceRanges(
+  left: Pick<BasicMarkdownSourceRange, "sourceFrom" | "sourceTo">,
+  right: Pick<BasicMarkdownSourceRange, "sourceFrom" | "sourceTo">,
+) {
+  return left.sourceFrom - right.sourceFrom || left.sourceTo - right.sourceTo;
+}
+
 function compareBasicSyntaxRanges(
   left: Pick<BasicMarkdownSyntaxRange, "from" | "to">,
   right: Pick<BasicMarkdownSyntaxRange, "from" | "to">,
 ) {
   return left.from - right.from || right.to - left.to;
+}
+
+function findDelimitedSourceRanges(
+  lineText: string,
+  lineOffset: number,
+  patterns: readonly RegExp[],
+  kind: BasicMarkdownSourceRangeKind,
+) {
+  return patterns.flatMap((pattern) =>
+    addDelimitedSourceRanges(lineText, lineOffset, pattern, kind),
+  );
 }
 
 function findDelimitedSyntaxRanges(
@@ -89,12 +148,123 @@ function findDelimitedSyntaxRanges(
   );
 }
 
+function findEmphasisSourceRanges(lineText: string, lineOffset: number) {
+  const acceptedSyntaxRanges: Array<
+    Pick<BasicMarkdownSourceRange, "syntaxFrom" | "syntaxTo">
+  > = [];
+  const ranges: BasicMarkdownSourceRange[] = [];
+
+  for (const pattern of [
+    ...BOLD_ITALIC_PATTERNS,
+    ...BOLD_PATTERNS,
+    HIGHLIGHT_PATTERN,
+    ...ITALIC_PATTERNS,
+    STRIKETHROUGH_PATTERN,
+  ]) {
+    const patternRanges = addDelimitedSourceRanges(
+      lineText,
+      lineOffset,
+      pattern,
+      BasicMarkdownSourceRangeKind.EMPHASIS,
+    );
+
+    for (let index = 0; index < patternRanges.length; index += 2) {
+      const openingRange = patternRanges[index];
+      const closingRange = patternRanges[index + 1];
+
+      if (!openingRange || !closingRange) {
+        continue;
+      }
+
+      if (
+        hasSourceSyntaxOverlap(
+          acceptedSyntaxRanges,
+          openingRange.syntaxFrom,
+          openingRange.syntaxTo,
+        )
+      ) {
+        continue;
+      }
+
+      acceptedSyntaxRanges.push({
+        syntaxFrom: openingRange.syntaxFrom,
+        syntaxTo: openingRange.syntaxTo,
+      });
+      ranges.push(openingRange, closingRange);
+    }
+  }
+
+  return ranges;
+}
+
+function findHeadingSourceRanges(lineText: string, lineOffset: number) {
+  const match = HEADING_PATTERN.exec(lineText);
+  if (!match) {
+    return [];
+  }
+
+  const leading = match[1] ?? "";
+  const marks = match[2] ?? "";
+  const sourceFrom = lineOffset + leading.length;
+
+  return [
+    {
+      kind: BasicMarkdownSourceRangeKind.HEADING,
+      sourceFrom,
+      sourceTo: sourceFrom + marks.length,
+      syntaxFrom: lineOffset,
+      syntaxTo: lineOffset + lineText.length,
+    },
+  ];
+}
+
+function hasSourceSyntaxOverlap(
+  ranges: readonly Pick<BasicMarkdownSourceRange, "syntaxFrom" | "syntaxTo">[],
+  syntaxFrom: number,
+  syntaxTo: number,
+) {
+  return ranges.some(
+    (range) => syntaxFrom < range.syntaxTo && syntaxTo > range.syntaxFrom,
+  );
+}
+
 function hasSyntaxOverlap(
   ranges: readonly Pick<BasicMarkdownSyntaxRange, "from" | "to">[],
   from: number,
   to: number,
 ) {
   return ranges.some((range) => from < range.to && to > range.from);
+}
+
+function isDelimitedSyntaxMatch(
+  lineText: string,
+  matchIndex: number,
+  matchedText: string,
+  marker: string,
+) {
+  const endMarkerIndex = matchIndex + matchedText.length - marker.length;
+
+  return (
+    isMarkdownDelimiterBoundary(lineText, matchIndex, endMarkerIndex, marker) &&
+    !isMarkdownSyntaxEscaped(lineText, matchIndex) &&
+    !isMarkdownSyntaxEscaped(lineText, endMarkerIndex)
+  );
+}
+
+export function findBasicMarkdownSourceRangesInLine(
+  lineText: string,
+  lineOffset = 0,
+) {
+  return [
+    ...findHeadingSourceRanges(lineText, lineOffset),
+    ...findEmphasisSourceRanges(lineText, lineOffset),
+    ...findDelimitedSourceRanges(
+      lineText,
+      lineOffset,
+      [INLINE_CODE_PATTERN],
+      BasicMarkdownSourceRangeKind.CODE,
+    ),
+  ].sort(compareBasicSourceRanges);
 }
 
 export function findHeadingSyntaxRange(

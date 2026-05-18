@@ -1,4 +1,5 @@
 export {
+  findBasicMarkdownSourceRangesInLine,
   findHeadingSyntaxRange,
   findInlineSyntaxRanges,
 } from "./parse/basic-syntax";
@@ -26,6 +27,8 @@ export {
 export { findTags, parseTag } from "./parse/tag";
 export {
   BasicMarkdownSyntaxKind,
+  BasicMarkdownSourceRangeKind,
+  type BasicMarkdownSourceRange,
   type BasicMarkdownSyntaxRange,
   type CodeBlockRange,
   ExtendedMarkdownSyntaxKind,

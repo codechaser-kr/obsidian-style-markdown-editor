@@ -1,3 +1,5 @@
+export type { BasicMarkdownSourceRange } from "./BasicMarkdownSourceRange";
+export { default as BasicMarkdownSourceRangeKind } from "./BasicMarkdownSourceRangeKind";
 export { default as BasicMarkdownSyntaxKind } from "./BasicMarkdownSyntaxKind";
 export type { BasicMarkdownSyntaxRange } from "./BasicMarkdownSyntaxRange";
 export type { CodeBlockRange } from "./CodeBlockRange";
