@@ -1,3 +1,5 @@
+import { EditorSelection } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -8,6 +10,22 @@ import { MarkdownEditor } from "..";
 afterEach(() => {
   cleanup();
 });
+
+function focusSelection(container: HTMLElement, anchor: number) {
+  const editor = container.querySelector(".cm-editor");
+  const view = editor instanceof HTMLElement && EditorView.findFromDOM(editor);
+
+  if (!view) {
+    throw new Error("EditorView를 찾지 못했습니다.");
+  }
+
+  view.focus();
+  view.dispatch({
+    selection: EditorSelection.single(anchor),
+  });
+
+  return view;
+}
 
 function ControlledMarkdownEditor({
   readOnly = false,
@@ -112,6 +130,42 @@ describe("MarkdownEditor", () => {
 
     expect(container.querySelector(".markdown-bold")).toBeNull();
     expect(container.querySelector(".markdown-inline-code")).toBeNull();
+  });
+
+  it("heading marker는 caret이 문법 밖에 있을 때 숨기고 안에 있으면 source를 보여준다", async () => {
+    const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
+
+    focusSelection(container, 10);
+
+    await waitFor(() => {
+      expect(
+        container.querySelectorAll(".markdown-source-hidden"),
+      ).toHaveLength(1);
+    });
+
+    focusSelection(container, 2);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+    });
+  });
+
+  it("inline marker는 caret이 문법 밖에 있을 때 숨기고 안에 있으면 source를 보여준다", async () => {
+    const { container } = render(<MarkdownEditor value={"**bold**\nnext"} />);
+
+    focusSelection(container, 9);
+
+    await waitFor(() => {
+      expect(
+        container.querySelectorAll(".markdown-source-hidden"),
+      ).toHaveLength(2);
+    });
+
+    focusSelection(container, 4);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+    });
   });
 
   it("code 문맥 내부 embed는 위젯으로 렌더링하지 않는다", async () => {
