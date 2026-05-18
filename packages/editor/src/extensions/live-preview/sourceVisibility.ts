@@ -36,7 +36,7 @@ class SourceVisibilityView {
 
 const HIDDEN_SOURCE_DECORATION = Decoration.mark({
   attributes: {
-    "data-ose-source-hidden": "true",
+    "data-markdown-editor-source-hidden": "true",
   },
   class: "markdown-source-hidden",
 });

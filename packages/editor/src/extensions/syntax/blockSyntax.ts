@@ -45,7 +45,7 @@ function buildCodeBlockDecorations(
   decorations.push(
     Decoration.line({
       attributes: {
-        "data-ose-code-language": codeBlock.language,
+        "data-markdown-editor-code-language": codeBlock.language,
       },
       class: "markdown-code-block markdown-code-block-opening",
     }).range(openingLine.from),
@@ -109,8 +109,8 @@ function buildListDecorations(list: ListLineRange) {
   return [
     Decoration.line({
       attributes: {
-        "data-ose-list-depth": String(list.depth),
-        "data-ose-list-kind":
+        "data-markdown-editor-list-depth": String(list.depth),
+        "data-markdown-editor-list-kind":
           list.kind === ListMarkdownSyntaxKind.ORDERED
             ? "ordered"
             : "unordered",
@@ -133,7 +133,7 @@ function buildQuoteDecorations(quote: QuoteLineRange) {
   return [
     Decoration.line({
       attributes: {
-        "data-ose-quote-depth": String(quote.depth),
+        "data-markdown-editor-quote-depth": String(quote.depth),
       },
       class: `markdown-quote markdown-quote-${quote.depth}`,
     }).range(quote.from),

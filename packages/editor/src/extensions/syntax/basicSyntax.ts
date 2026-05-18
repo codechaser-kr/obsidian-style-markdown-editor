@@ -87,7 +87,7 @@ function buildDecorations(view: EditorView) {
 function createHeadingDecoration(level: number) {
   return Decoration.line({
     attributes: {
-      "data-ose-heading-level": String(level),
+      "data-markdown-editor-heading-level": String(level),
     },
     class: `markdown-heading markdown-heading-${level}`,
   });

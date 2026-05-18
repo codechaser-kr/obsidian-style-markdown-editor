@@ -128,17 +128,17 @@ describe("MarkdownEditor", () => {
     expect(
       container
         .querySelector(".markdown-heading-1")
-        ?.getAttribute("data-ose-heading-level"),
+        ?.getAttribute("data-markdown-editor-heading-level"),
     ).toBe("1");
     expect(
       container
         .querySelector(".markdown-heading-2")
-        ?.getAttribute("data-ose-heading-level"),
+        ?.getAttribute("data-markdown-editor-heading-level"),
     ).toBe("2");
     expect(
       container
         .querySelector(".markdown-heading-6")
-        ?.getAttribute("data-ose-heading-level"),
+        ?.getAttribute("data-markdown-editor-heading-level"),
     ).toBe("6");
   });
 
@@ -157,7 +157,7 @@ describe("MarkdownEditor", () => {
     expect(
       container
         .querySelector(".markdown-heading")
-        ?.getAttribute("data-ose-heading-level"),
+        ?.getAttribute("data-markdown-editor-heading-level"),
     ).toBe("2");
   });
 

@@ -4,8 +4,6 @@ import {
 } from "@codechaser-kr/obsidian-style-markdown-editor";
 import { useMemo, useState } from "react";
 
-import embedFileTestMarkdown from "./documents/임베드 확장 테스트.md?raw";
-
 interface DemoDocument {
   id: string;
   title: string;
@@ -19,36 +17,26 @@ const DEMO_ATTACHMENT_URLS: Record<string, string> = {
   "주민등록초본_정경택(20251117).pdf": "/sample.pdf",
 };
 
-const DEMO_DOCUMENTS: DemoDocument[] = [
-  {
-    id: "overview",
-    title: "기본 문법",
-    value: `# Obsidian Style Markdown Editor
+const DOCUMENT_MODULES = import.meta.glob<string>("./documents/*.md", {
+  eager: true,
+  import: "default",
+  query: "?raw",
+});
 
-일반 문장입니다.
+const DEMO_DOCUMENTS: DemoDocument[] = Object.entries(DOCUMENT_MODULES)
+  .map(([path, value]) => {
+    const pathSegments = path.split("/");
+    const title = pathSegments[pathSegments.length - 1] ?? path;
 
-**bold** *italic* ~~strike~~ \`inline code\`
-
-> quote
-
-- list item
-- second item
-
-[external link](https://example.com)
-
-[[Internal Link]]
-
-![[sample.png]]
-
-![[sample.pdf#page=1&height=360]]
-`,
-  },
-  {
-    id: "embed-file-test",
-    title: "임베드 확장 테스트.md",
-    value: embedFileTestMarkdown,
-  },
-];
+    return {
+      id: title,
+      title,
+      value,
+    };
+  })
+  .sort((firstDocument, secondDocument) =>
+    firstDocument.title.localeCompare(secondDocument.title),
+  );
 
 function resolveDemoEmbedUrl(target: string) {
   return DEMO_ATTACHMENT_URLS[target];
@@ -66,7 +54,7 @@ async function resolveDemoPdfData(target: string) {
 
 export function App() {
   const [activeDocumentId, setActiveDocumentId] = useState(
-    DEMO_DOCUMENTS[0]!.id,
+    DEMO_DOCUMENTS[0]?.id ?? "",
   );
   const [isReadonly, setIsReadonly] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -79,8 +67,9 @@ export function App() {
   );
   const activeDocument = DEMO_DOCUMENTS.find(
     (document) => document.id === activeDocumentId,
-  )!;
-  const value = valueByDocumentId[activeDocumentId] ?? activeDocument.value;
+  );
+  const value =
+    valueByDocumentId[activeDocumentId] ?? activeDocument?.value ?? "";
   const lineCount = value.split("\n").length;
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
 
