@@ -114,6 +114,24 @@ describe("MarkdownEditor", () => {
     expect(container.querySelector(".markdown-inline-code")).toBeNull();
   });
 
+  it("code 문맥 내부 embed는 위젯으로 렌더링하지 않는다", async () => {
+    const { container } = render(
+      <MarkdownEditor
+        resolveEmbedUrl={(target) => `/attachments/${target}`}
+        value={"`![[inline.png]]`\n```md\n![[block.png]]\n```\n![[real.png]]"}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-embed")).not.toBeNull();
+    });
+
+    expect(container.querySelectorAll(".markdown-embed")).toHaveLength(1);
+    expect(
+      container.querySelector(".markdown-embed__image")?.getAttribute("src"),
+    ).toBe("/attachments/real.png");
+  });
+
   it("확장 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor

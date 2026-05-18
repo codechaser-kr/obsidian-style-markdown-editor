@@ -1,6 +1,6 @@
 import {
-  findCodeBlockRanges,
-  type CodeBlockRange,
+  findMarkdownSyntaxContextRanges,
+  hasMarkdownSyntaxContextOverlap,
 } from "@codechaser-kr/obsidian-markdown-parser";
 import {
   type Extension,
@@ -190,7 +190,9 @@ const findHeadingSourceRanges = (lineText: string, lineOffset: number) => {
 };
 
 const findVisibleMarkdownSourceRanges = (view: EditorView) => {
-  const codeBlocks = findCodeBlockRanges(view.state.doc.toString());
+  const excludedRanges = findMarkdownSyntaxContextRanges(
+    view.state.doc.toString(),
+  );
   const scannedLineFroms = new Set<number>();
   const ranges: MarkdownSourceRange[] = [];
 
@@ -201,7 +203,9 @@ const findVisibleMarkdownSourceRanges = (view: EditorView) => {
       if (!scannedLineFroms.has(line.from)) {
         scannedLineFroms.add(line.from);
 
-        if (!hasCodeBlockOverlap(codeBlocks, line.from, line.to)) {
+        if (
+          !hasMarkdownSyntaxContextOverlap(excludedRanges, line.from, line.to)
+        ) {
           ranges.push(...findMarkdownSourceRangesInLine(line.text, line.from));
         }
       }
@@ -216,12 +220,6 @@ const findVisibleMarkdownSourceRanges = (view: EditorView) => {
 
   return ranges.sort(compareMarkdownSourceRanges);
 };
-
-const hasCodeBlockOverlap = (
-  codeBlocks: readonly Pick<CodeBlockRange, "from" | "to">[],
-  from: number,
-  to: number,
-) => codeBlocks.some((codeBlock) => from < codeBlock.to && to > codeBlock.from);
 
 const hasSyntaxOverlap = (
   ranges: ReadonlyArray<Pick<MarkdownSourceRange, "syntaxFrom" | "syntaxTo">>,

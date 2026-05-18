@@ -1,8 +1,9 @@
 import {
   BasicMarkdownSyntaxKind,
-  findCodeBlockRanges,
   findHeadingSyntaxRange,
   findInlineSyntaxRanges,
+  findMarkdownSyntaxContextRanges,
+  hasMarkdownSyntaxContextOverlap,
   type BasicMarkdownSyntaxRange,
 } from "@codechaser-kr/obsidian-markdown-parser";
 import { type Extension, type Range } from "@codemirror/state";
@@ -13,8 +14,6 @@ import {
   type ViewUpdate,
   ViewPlugin,
 } from "@codemirror/view";
-
-import { hasRangeOverlap } from "@/utils/range";
 
 class BasicSyntaxView {
   decorations: DecorationSet;
@@ -54,7 +53,9 @@ const BASIC_SYNTAX_DECORATIONS = {
 } satisfies Record<BasicMarkdownSyntaxKind, Decoration>;
 
 function buildDecorations(view: EditorView) {
-  const codeBlocks = findCodeBlockRanges(view.state.doc.toString());
+  const excludedRanges = findMarkdownSyntaxContextRanges(
+    view.state.doc.toString(),
+  );
   const decorations: Array<Range<Decoration>> = [];
   const scannedLineFroms = new Set<number>();
 
@@ -65,7 +66,9 @@ function buildDecorations(view: EditorView) {
       if (!scannedLineFroms.has(line.from)) {
         scannedLineFroms.add(line.from);
 
-        if (!hasRangeOverlap(codeBlocks, line.from, line.to)) {
+        if (
+          !hasMarkdownSyntaxContextOverlap(excludedRanges, line.from, line.to)
+        ) {
           decorations.push(...getBasicSyntaxDecorations(line.text, line.from));
         }
       }
