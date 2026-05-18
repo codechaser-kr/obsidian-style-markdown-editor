@@ -161,6 +161,18 @@ describe("MarkdownEditor", () => {
     ).toBe("2");
   });
 
+  it("빈 heading은 source prefix를 숨기지 않는다", async () => {
+    const { container } = render(<MarkdownEditor value={"# \nnext"} />);
+
+    focusSelection(container, 3);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+    });
+
+    expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+  });
+
   it("기본 블록 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor value={"> quote\n- list\n```ts\n**raw**\n```"} />,
@@ -188,6 +200,26 @@ describe("MarkdownEditor", () => {
 
     expect(container.querySelector(".markdown-bold")).toBeNull();
     expect(container.querySelector(".markdown-inline-code")).toBeNull();
+  });
+
+  it("code block 내부 heading 후보는 heading surface와 source 숨김을 적용하지 않는다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"```md\n# raw\n```\n# real\nnext"} />,
+    );
+
+    focusSelection(container, 24);
+
+    await waitFor(() => {
+      expect(
+        container.querySelector(".markdown-code-block-body"),
+      ).not.toBeNull();
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+    });
+
+    expect(container.querySelectorAll(".markdown-heading")).toHaveLength(1);
+    expect(container.querySelectorAll(".markdown-source-hidden")).toHaveLength(
+      1,
+    );
   });
 
   it("heading marker는 caret이 문법 밖에 있을 때 숨기고 안에 있으면 source를 보여준다", async () => {
