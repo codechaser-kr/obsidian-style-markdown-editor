@@ -12,6 +12,9 @@
   --markdown-editor-embed-background: rgba(255, 255, 255, 0.04);
   --markdown-editor-foreground: #d7dae0;
   --markdown-editor-focus-ring: rgba(122, 162, 247, 0.35);
+  --markdown-editor-footnote-background: rgba(122, 162, 247, 0.12);
+  --markdown-editor-footnote-border: rgba(122, 162, 247, 0.28);
+  --markdown-editor-footnote-foreground: var(--markdown-editor-accent);
   --markdown-editor-heading-color: inherit;
   --markdown-editor-heading-font: inherit;
   --markdown-editor-heading-weight: 700;
@@ -45,6 +48,9 @@
   --markdown-editor-embed-background: rgba(31, 41, 55, 0.04);
   --markdown-editor-foreground: #1f2937;
   --markdown-editor-focus-ring: rgba(37, 99, 235, 0.22);
+  --markdown-editor-footnote-background: rgba(37, 99, 235, 0.1);
+  --markdown-editor-footnote-border: rgba(37, 99, 235, 0.22);
+  --markdown-editor-footnote-foreground: var(--markdown-editor-accent);
   --markdown-editor-heading-color: inherit;
   --markdown-editor-highlight-background: rgba(255, 208, 0, 0.38);
   --markdown-editor-highlight-foreground: #111827;

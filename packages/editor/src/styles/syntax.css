@@ -58,6 +58,35 @@
   text-decoration: none;
 }
 
+.markdown-footnote {
+  color: var(--markdown-editor-footnote-foreground, #7aa2f7);
+  font-size: 0.92em;
+}
+
+.markdown-footnote-definition {
+  background: var(
+    --markdown-editor-footnote-background,
+    rgba(122, 162, 247, 0.12)
+  );
+  border-left: 3px solid
+    var(--markdown-editor-footnote-border, rgba(122, 162, 247, 0.28));
+  color: var(
+    --markdown-editor-foreground,
+    var(--markdown-editor-footnote-foreground, #7aa2f7)
+  );
+  padding-inline-start: 0.75rem;
+}
+
+.markdown-footnote-inline,
+.markdown-footnote-reference {
+  background: var(
+    --markdown-editor-footnote-background,
+    rgba(122, 162, 247, 0.12)
+  );
+  border-radius: 3px;
+  padding-inline: 0.12em;
+}
+
 .markdown-highlight {
   background: var(
     --markdown-editor-highlight-background,

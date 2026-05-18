@@ -12,6 +12,7 @@ import {
   findMarkdownSyntaxContextRanges,
   hasMarkdownSyntaxContextOverlap,
 } from "../syntax-context";
+import { isMarkdownSyntaxEscaped } from "../markdown-escape";
 import { findTags } from "../tag";
 
 interface LineInfo {
@@ -22,6 +23,9 @@ interface LineInfo {
 
 const BLOCK_MATH_LINE_PATTERN = /^ {0,3}\$\$\s*$/;
 const EXTERNAL_LINK_PATTERN = /\[([^\]\n]+)\]\(([^)\n]+)\)/g;
+const FOOTNOTE_DEFINITION_LINE_PATTERN = /^( {0,3})\[\^([^\]\n]+)\]:/;
+const FOOTNOTE_INLINE_PATTERN = /\^\[((?:\\.|[^\]\\\n])*)\]/g;
+const FOOTNOTE_REFERENCE_PATTERN = /\[\^([^\]\n]+)\]/g;
 const HORIZONTAL_RULE_LINE_PATTERN =
   /^( {0,3})(?:(?:-\s*){3,}|(?:_\s*){3,}|(?:\*\s*){3,})$/;
 const INLINE_MATH_PATTERN = /(?<!\\)(?<!\$)\$(?!\$)([^\n$]+?)(?<!\\)\$(?!\$)/g;
@@ -141,6 +145,97 @@ function findHorizontalRuleRanges(
   return ranges;
 }
 
+function findFootnoteDefinitionRanges(
+  lines: readonly LineInfo[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
+) {
+  const ranges: ExtendedMarkdownSyntaxRange[] = [];
+
+  for (const line of lines) {
+    if (
+      hasMarkdownSyntaxContextOverlap(excludedRanges, line.from, line.to) ||
+      !FOOTNOTE_DEFINITION_LINE_PATTERN.test(line.text)
+    ) {
+      continue;
+    }
+
+    ranges.push({
+      from: line.from,
+      kind: ExtendedMarkdownSyntaxKind.FOOTNOTE_DEFINITION,
+      to: line.to,
+    });
+  }
+
+  return ranges;
+}
+
+function findFootnoteInlineRanges(
+  markdown: string,
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
+) {
+  const ranges: ExtendedMarkdownSyntaxRange[] = [];
+
+  FOOTNOTE_INLINE_PATTERN.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = FOOTNOTE_INLINE_PATTERN.exec(markdown)) !== null) {
+    const source = match[0] ?? "";
+    const body = match[1] ?? "";
+    const from = match.index;
+    const to = from + source.length;
+
+    if (
+      !source ||
+      !body ||
+      isMarkdownSyntaxEscaped(markdown, from) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, from, to)
+    ) {
+      continue;
+    }
+
+    ranges.push({
+      from,
+      kind: ExtendedMarkdownSyntaxKind.FOOTNOTE_INLINE,
+      to,
+    });
+  }
+
+  return ranges;
+}
+
+function findFootnoteReferenceRanges(
+  markdown: string,
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
+) {
+  const ranges: ExtendedMarkdownSyntaxRange[] = [];
+
+  FOOTNOTE_REFERENCE_PATTERN.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = FOOTNOTE_REFERENCE_PATTERN.exec(markdown)) !== null) {
+    const source = match[0] ?? "";
+    const label = match[1] ?? "";
+    const from = match.index;
+    const to = from + source.length;
+
+    if (
+      !source ||
+      !label ||
+      markdown[to] === ":" ||
+      isMarkdownSyntaxEscaped(markdown, from) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, from, to)
+    ) {
+      continue;
+    }
+
+    ranges.push({
+      from,
+      kind: ExtendedMarkdownSyntaxKind.FOOTNOTE_REFERENCE,
+      to,
+    });
+  }
+
+  return ranges;
+}
+
 function findInlineMathRanges(
   markdown: string,
   excludedRanges: readonly MarkdownSyntaxContextRange[],
@@ -230,6 +325,9 @@ export function findExtendedSyntaxRanges(markdown: string) {
   return [
     ...findBlockMathRanges(lines, excludedRanges),
     ...findExternalAndMarkdownInternalLinkRanges(markdown, excludedRanges),
+    ...findFootnoteDefinitionRanges(lines, excludedRanges),
+    ...findFootnoteInlineRanges(markdown, excludedRanges),
+    ...findFootnoteReferenceRanges(markdown, excludedRanges),
     ...findHorizontalRuleRanges(lines, excludedRanges),
     ...findInlineMathRanges(markdown, excludedRanges),
     ...findTagRanges(markdown, excludedRanges),

@@ -36,6 +36,12 @@ const EXTENDED_MARK_DECORATIONS: Partial<
   [ExtendedMarkdownSyntaxKind.EXTERNAL_LINK]: Decoration.mark({
     class: "markdown-external-link",
   }),
+  [ExtendedMarkdownSyntaxKind.FOOTNOTE_INLINE]: Decoration.mark({
+    class: "markdown-footnote markdown-footnote-inline",
+  }),
+  [ExtendedMarkdownSyntaxKind.FOOTNOTE_REFERENCE]: Decoration.mark({
+    class: "markdown-footnote markdown-footnote-reference",
+  }),
   [ExtendedMarkdownSyntaxKind.INTERNAL_LINK]: Decoration.mark({
     class: "markdown-internal-link",
   }),
@@ -48,6 +54,12 @@ const EXTENDED_MARK_DECORATIONS: Partial<
 };
 
 function buildBlockDecoration(range: ExtendedMarkdownSyntaxRange) {
+  if (range.kind === ExtendedMarkdownSyntaxKind.FOOTNOTE_DEFINITION) {
+    return Decoration.line({
+      class: "markdown-footnote markdown-footnote-definition",
+    }).range(range.from);
+  }
+
   if (range.kind === ExtendedMarkdownSyntaxKind.HORIZONTAL_RULE) {
     return Decoration.line({
       class: "markdown-horizontal-rule",

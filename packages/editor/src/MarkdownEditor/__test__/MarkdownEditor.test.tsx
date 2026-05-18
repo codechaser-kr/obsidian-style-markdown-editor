@@ -260,7 +260,9 @@ describe("MarkdownEditor", () => {
   it("확장 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor
-        value={"[link](https://example.com) [[Note]] #tag\n---\n$x$"}
+        value={
+          "[link](https://example.com) [[Note]] #tag [^1] ^[inline note]\n[^1]: footnote\n---\n$x$"
+        }
       />,
     );
 
@@ -268,6 +270,15 @@ describe("MarkdownEditor", () => {
       expect(container.querySelector(".markdown-external-link")).not.toBeNull();
       expect(container.querySelector(".markdown-internal-link")).not.toBeNull();
       expect(container.querySelector(".markdown-tag")).not.toBeNull();
+      expect(
+        container.querySelector(".markdown-footnote-reference"),
+      ).not.toBeNull();
+      expect(
+        container.querySelector(".markdown-footnote-inline"),
+      ).not.toBeNull();
+      expect(
+        container.querySelector(".markdown-footnote-definition"),
+      ).not.toBeNull();
       expect(
         container.querySelector(".markdown-horizontal-rule"),
       ).not.toBeNull();
