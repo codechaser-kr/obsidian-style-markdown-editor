@@ -1,6 +1,6 @@
 # Obsidian Style Markdown Editor
 
-`hakakorea_second_frontend`의 MarkdownEditor를 독립 패키지로 분리하기 위한 모노레포입니다.
+Obsidian 스타일 MarkdownEditor 패키지를 개발하기 위한 모노레포입니다.
 
 ## Workspace
 
@@ -74,7 +74,7 @@ import { ListMarkdownSyntaxKind } from "@/types"; // O
 import { ListMarkdownSyntaxKind } from "../../../types"; // X
 ```
 
-원본 앱에서 가져온 `@/...` import는 그대로 사용하지 않습니다. 새 패키지의
+호스트 앱에서 가져온 `@/...` import는 그대로 사용하지 않습니다. 새 패키지의
 `@/...` import는 반드시 해당 패키지 내부 `src`만 가리켜야 합니다.
 
 ### 네이밍
