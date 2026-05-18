@@ -211,13 +211,23 @@ function findHeadingSourceRanges(lineText: string, lineOffset: number) {
 
   const leading = match[1] ?? "";
   const marks = match[2] ?? "";
+  const spacing =
+    lineText.slice(leading.length + marks.length).match(/^[ \t]*/)?.[0] ?? "";
+  const content = lineText.slice(
+    leading.length + marks.length + spacing.length,
+  );
+
+  if (!content) {
+    return [];
+  }
+
   const sourceFrom = lineOffset + leading.length;
 
   return [
     {
       kind: BasicMarkdownSourceRangeKind.HEADING,
       sourceFrom,
-      sourceTo: sourceFrom + marks.length,
+      sourceTo: sourceFrom + marks.length + spacing.length,
       syntaxFrom: lineOffset,
       syntaxTo: lineOffset + lineText.length,
     },

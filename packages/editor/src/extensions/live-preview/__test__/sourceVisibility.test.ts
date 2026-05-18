@@ -12,11 +12,15 @@ describe("source visibility", () => {
       {
         kind: "HEADING",
         sourceFrom: 10,
-        sourceTo: 12,
+        sourceTo: 13,
         syntaxFrom: 10,
         syntaxTo: 20,
       },
     ]);
+  });
+
+  it("빈 heading은 source 숨김 범위로 처리하지 않는다", () => {
+    expect(findMarkdownSourceRangesInLine("# ", 0)).toEqual([]);
   });
 
   it("inline delimiter source range를 이름순 위치 기준으로 찾는다", () => {
