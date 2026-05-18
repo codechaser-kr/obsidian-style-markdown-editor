@@ -15,6 +15,10 @@ export {
   parseMarkdownInternalLink,
   parseWikiInternalLinkContent,
 } from "./parse/internal-link";
+export {
+  findMarkdownSyntaxContextRanges,
+  hasMarkdownSyntaxContextOverlap,
+} from "./parse/syntax-context";
 export { findTags, parseTag } from "./parse/tag";
 export {
   BasicMarkdownSyntaxKind,
@@ -27,6 +31,8 @@ export {
   InternalLinkSubpathType,
   type ListLineRange,
   ListMarkdownSyntaxKind,
+  MarkdownSyntaxContextKind,
+  type MarkdownSyntaxContextRange,
   ObsidianEmbedKind,
   type ParsedEmbed,
   type ParsedEmbedToken,

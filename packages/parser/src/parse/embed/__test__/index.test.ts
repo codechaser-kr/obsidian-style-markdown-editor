@@ -59,4 +59,18 @@ describe("findEmbeds", () => {
       }),
     ]);
   });
+
+  it("code 문맥 내부 embed는 제외한다", () => {
+    expect(
+      findEmbeds(
+        "`![[inline.png]]`\n```md\n![[block.png]]\n```\n![[real.png]]",
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        from: 43,
+        source: "![[real.png]]",
+        to: 56,
+      }),
+    ]);
+  });
 });

@@ -1,14 +1,17 @@
 import {
   ExtendedMarkdownSyntaxKind,
-  type CodeBlockRange,
   type ExtendedMarkdownSyntaxRange,
+  type MarkdownSyntaxContextRange,
 } from "@/types";
 
-import { findCodeBlockRanges } from "../block-syntax";
 import {
   findWikiInternalLinks,
   parseMarkdownInternalLink,
 } from "../internal-link";
+import {
+  findMarkdownSyntaxContextRanges,
+  hasMarkdownSyntaxContextOverlap,
+} from "../syntax-context";
 import { findTags } from "../tag";
 
 interface LineInfo {
@@ -32,7 +35,7 @@ function compareExtendedSyntaxRanges(
 
 function findBlockMathRanges(
   lines: readonly LineInfo[],
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
   let index = 0;
@@ -41,7 +44,11 @@ function findBlockMathRanges(
     const openingLine = lines[index]!;
 
     if (
-      hasRangeOverlap(codeBlocks, openingLine.from, openingLine.to) ||
+      hasMarkdownSyntaxContextOverlap(
+        excludedRanges,
+        openingLine.from,
+        openingLine.to,
+      ) ||
       !BLOCK_MATH_LINE_PATTERN.test(openingLine.text)
     ) {
       index += 1;
@@ -77,7 +84,7 @@ function findBlockMathRanges(
 
 function findExternalAndMarkdownInternalLinkRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
 
@@ -92,7 +99,7 @@ function findExternalAndMarkdownInternalLinkRanges(
 
     if (
       previousChar === "!" ||
-      hasRangeOverlap(codeBlocks, from, to) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, from, to) ||
       !source
     ) {
       continue;
@@ -112,13 +119,13 @@ function findExternalAndMarkdownInternalLinkRanges(
 
 function findHorizontalRuleRanges(
   lines: readonly LineInfo[],
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
 
   for (const line of lines) {
     if (
-      hasRangeOverlap(codeBlocks, line.from, line.to) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, line.from, line.to) ||
       !HORIZONTAL_RULE_LINE_PATTERN.test(line.text)
     ) {
       continue;
@@ -136,7 +143,7 @@ function findHorizontalRuleRanges(
 
 function findInlineMathRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
 
@@ -147,7 +154,7 @@ function findInlineMathRanges(
     const from = match.index;
     const to = from + source.length;
 
-    if (!source || hasRangeOverlap(codeBlocks, from, to)) {
+    if (!source || hasMarkdownSyntaxContextOverlap(excludedRanges, from, to)) {
       continue;
     }
 
@@ -163,10 +170,13 @@ function findInlineMathRanges(
 
 function findTagRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   return findTags(markdown)
-    .filter((tag) => !hasRangeOverlap(codeBlocks, tag.from, tag.to))
+    .filter(
+      (tag) =>
+        !hasMarkdownSyntaxContextOverlap(excludedRanges, tag.from, tag.to),
+    )
     .map<ExtendedMarkdownSyntaxRange>((tag) => ({
       from: tag.from,
       kind: ExtendedMarkdownSyntaxKind.TAG,
@@ -176,10 +186,13 @@ function findTagRanges(
 
 function findWikiInternalLinkRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   return findWikiInternalLinks(markdown)
-    .filter((link) => !hasRangeOverlap(codeBlocks, link.from, link.to))
+    .filter(
+      (link) =>
+        !hasMarkdownSyntaxContextOverlap(excludedRanges, link.from, link.to),
+    )
     .map<ExtendedMarkdownSyntaxRange>((link) => ({
       from: link.from,
       kind: ExtendedMarkdownSyntaxKind.INTERNAL_LINK,
@@ -208,24 +221,18 @@ function getLineInfos(markdown: string) {
   return lines;
 }
 
-function hasRangeOverlap(
-  ranges: readonly Pick<ExtendedMarkdownSyntaxRange, "from" | "to">[],
-  from: number,
-  to: number,
-) {
-  return ranges.some((range) => from < range.to && to > range.from);
-}
-
 export function findExtendedSyntaxRanges(markdown: string) {
-  const codeBlocks = findCodeBlockRanges(markdown);
+  const excludedRanges = findMarkdownSyntaxContextRanges(markdown, {
+    includeInlineCode: true,
+  });
   const lines = getLineInfos(markdown);
 
   return [
-    ...findBlockMathRanges(lines, codeBlocks),
-    ...findExternalAndMarkdownInternalLinkRanges(markdown, codeBlocks),
-    ...findHorizontalRuleRanges(lines, codeBlocks),
-    ...findInlineMathRanges(markdown, codeBlocks),
-    ...findTagRanges(markdown, codeBlocks),
-    ...findWikiInternalLinkRanges(markdown, codeBlocks),
+    ...findBlockMathRanges(lines, excludedRanges),
+    ...findExternalAndMarkdownInternalLinkRanges(markdown, excludedRanges),
+    ...findHorizontalRuleRanges(lines, excludedRanges),
+    ...findInlineMathRanges(markdown, excludedRanges),
+    ...findTagRanges(markdown, excludedRanges),
+    ...findWikiInternalLinkRanges(markdown, excludedRanges),
   ].sort(compareExtendedSyntaxRanges);
 }

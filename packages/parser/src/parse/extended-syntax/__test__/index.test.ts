@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  ExtendedMarkdownSyntaxKind,
-  findExtendedSyntaxRanges,
-} from "../../../index";
+import { ExtendedMarkdownSyntaxKind, findExtendedSyntaxRanges } from "@/index";
 
 describe("parse extended syntax", () => {
   it("external link, internal link, tag range를 찾는다", () => {
@@ -61,6 +58,20 @@ describe("parse extended syntax", () => {
         "```md\n[tag](https://example.com) #tag\n---\n$x$\n```",
       ),
     ).toEqual([]);
+  });
+
+  it("inline code 내부 확장 문법은 제외한다", () => {
+    expect(
+      findExtendedSyntaxRanges(
+        "`[link](https://example.com) [[Note]] #tag $x$` outside #real",
+      ),
+    ).toEqual([
+      {
+        from: 56,
+        kind: ExtendedMarkdownSyntaxKind.TAG,
+        to: 61,
+      },
+    ]);
   });
 
   it("image 문법은 external link로 처리하지 않는다", () => {
