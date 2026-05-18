@@ -103,6 +103,53 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("heading line surface를 level별로 적용한다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"# H1\n## H2\n###### H6"} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+      expect(container.querySelector(".markdown-heading-2")).not.toBeNull();
+      expect(container.querySelector(".markdown-heading-6")).not.toBeNull();
+    });
+
+    expect(
+      container
+        .querySelector(".markdown-heading-1")
+        ?.getAttribute("data-ose-heading-level"),
+    ).toBe("1");
+    expect(
+      container
+        .querySelector(".markdown-heading-2")
+        ?.getAttribute("data-ose-heading-level"),
+    ).toBe("2");
+    expect(
+      container
+        .querySelector(".markdown-heading-6")
+        ?.getAttribute("data-ose-heading-level"),
+    ).toBe("6");
+  });
+
+  it("heading 문법 경계에 맞지 않는 line에는 heading surface를 적용하지 않는다", async () => {
+    const { container } = render(
+      <MarkdownEditor
+        value={"   ## heading\n####### not heading\n    ## code text"}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-2")).not.toBeNull();
+    });
+
+    expect(container.querySelectorAll(".markdown-heading")).toHaveLength(1);
+    expect(
+      container
+        .querySelector(".markdown-heading")
+        ?.getAttribute("data-ose-heading-level"),
+    ).toBe("2");
+  });
+
   it("기본 블록 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor value={"> quote\n- list\n```ts\n**raw**\n```"} />,
