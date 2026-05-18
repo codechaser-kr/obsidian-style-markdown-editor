@@ -1,0 +1,10 @@
+@import "./obsidian-like.css";
+@import "./editor.css";
+@import "./live-preview.css";
+@import "./block-syntax.css";
+@import "./embed.css";
+@import "./syntax.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

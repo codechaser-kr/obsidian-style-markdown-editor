@@ -1,0 +1,190 @@
+import {
+  MarkdownEditor,
+  type MarkdownEditorActions,
+} from "@codechaser-kr/obsidian-style-markdown-editor";
+import { useMemo, useState } from "react";
+
+import embedFileTestMarkdown from "./documents/임베드 확장 테스트.md?raw";
+
+interface DemoDocument {
+  id: string;
+  title: string;
+  value: string;
+}
+
+const DEMO_ATTACHMENT_URLS: Record<string, string> = {
+  "sample.pdf": "/sample.pdf",
+  "sample.png": "/sample.png",
+  "서명.png": "/sample.png",
+  "주민등록초본_정경택(20251117).pdf": "/sample.pdf",
+};
+
+const DEMO_DOCUMENTS: DemoDocument[] = [
+  {
+    id: "overview",
+    title: "기본 문법",
+    value: `# Obsidian Style Markdown Editor
+
+일반 문장입니다.
+
+**bold** *italic* ~~strike~~ \`inline code\`
+
+> quote
+
+- list item
+- second item
+
+[external link](https://example.com)
+
+[[Internal Link]]
+
+![[sample.png]]
+
+![[sample.pdf#page=1&height=360]]
+`,
+  },
+  {
+    id: "embed-file-test",
+    title: "임베드 확장 테스트.md",
+    value: embedFileTestMarkdown,
+  },
+];
+
+function resolveDemoEmbedUrl(target: string) {
+  return DEMO_ATTACHMENT_URLS[target];
+}
+
+async function resolveDemoPdfData(target: string) {
+  const url = resolveDemoEmbedUrl(target);
+
+  if (!url) {
+    return undefined;
+  }
+
+  return fetch(url).then((response) => response.blob());
+}
+
+export function App() {
+  const [activeDocumentId, setActiveDocumentId] = useState(
+    DEMO_DOCUMENTS[0]!.id,
+  );
+  const [isReadonly, setIsReadonly] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [valueByDocumentId, setValueByDocumentId] = useState<
+    Record<string, string>
+  >(() =>
+    Object.fromEntries(
+      DEMO_DOCUMENTS.map((document) => [document.id, document.value]),
+    ),
+  );
+  const activeDocument = DEMO_DOCUMENTS.find(
+    (document) => document.id === activeDocumentId,
+  )!;
+  const value = valueByDocumentId[activeDocumentId] ?? activeDocument.value;
+  const lineCount = value.split("\n").length;
+  const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+
+  const actions = useMemo<MarkdownEditorActions>(
+    () => ({
+      copyPath: (path) => {
+        console.log("copy path", path);
+      },
+      openFileInNewTab: (path) => {
+        console.log("open new tab", path);
+      },
+      openFileInRightPane: (path) => {
+        console.log("open right pane", path);
+      },
+      revealInFileExplorer: (path) => {
+        console.log("reveal", path);
+      },
+    }),
+    [],
+  );
+
+  const handleDocumentSelect = (documentId: string) => {
+    setActiveDocumentId(documentId);
+  };
+
+  const handleValueChange = (nextValue: string) => {
+    setValueByDocumentId((currentValueByDocumentId) => ({
+      ...currentValueByDocumentId,
+      [activeDocumentId]: nextValue,
+    }));
+  };
+
+  return (
+    <main className="demo-shell markdown-editor-theme" data-theme={theme}>
+      <header className="demo-header">
+        <div>
+          <p className="demo-kicker">Workspace Demo</p>
+          <h1>Obsidian Style Markdown Editor</h1>
+        </div>
+        <div className="demo-controls" aria-label="Editor controls">
+          <label className="demo-switch">
+            <input
+              checked={isReadonly}
+              onChange={(event) => setIsReadonly(event.target.checked)}
+              type="checkbox"
+            />
+            <span>Read only</span>
+          </label>
+          <button
+            className="demo-button"
+            onClick={() =>
+              setTheme((currentTheme) =>
+                currentTheme === "dark" ? "light" : "dark",
+              )
+            }
+            type="button"
+          >
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
+        </div>
+      </header>
+
+      <section className="demo-workbench">
+        <nav className="demo-documents" aria-label="Demo documents">
+          {DEMO_DOCUMENTS.map((document) => (
+            <button
+              aria-current={
+                document.id === activeDocumentId ? "page" : undefined
+              }
+              className="demo-document-button"
+              key={document.id}
+              onClick={() => handleDocumentSelect(document.id)}
+              type="button"
+            >
+              {document.title}
+            </button>
+          ))}
+        </nav>
+        <MarkdownEditor
+          actions={actions}
+          className="demo-editor"
+          onChange={handleValueChange}
+          readOnly={isReadonly}
+          resolveEmbedUrl={resolveDemoEmbedUrl}
+          resolvePdfData={resolveDemoPdfData}
+          value={value}
+        />
+        <aside className="demo-sidebar" aria-label="Document summary">
+          <dl>
+            <div>
+              <dt>Lines</dt>
+              <dd>{lineCount}</dd>
+            </div>
+            <div>
+              <dt>Words</dt>
+              <dd>{wordCount}</dd>
+            </div>
+            <div>
+              <dt>Mode</dt>
+              <dd>{isReadonly ? "Read only" : "Editing"}</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+    </main>
+  );
+}

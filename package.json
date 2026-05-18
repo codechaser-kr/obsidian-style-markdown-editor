@@ -1,49 +1,40 @@
 {
-  "name": "obsidian-style-markdown-editor",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "packageManager": "yarn@4.14.1",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview",
-    "typecheck": "tsc -b",
-    "test": "vitest run",
-    "lint-staged": "lint-staged"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}": [
-      "eslint"
-    ],
-    "*.{json,css,html,md,yml,yaml}": [
-      "prettier --check"
-    ]
-  },
-  "dependencies": {
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6"
-  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
-    "jsdom": "^29.1.1",
     "lint-staged": "^17.0.4",
     "prettier": "^3.8.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.59.3",
-    "vite": "^8.0.12",
-    "vitest": "^4.1.6"
-  }
+    "typescript-eslint": "^8.59.3"
+  },
+  "lint-staged": {
+    "*.{json,css,html,md,yml,yaml}": [
+      "prettier --check"
+    ],
+    "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}": [
+      "eslint"
+    ]
+  },
+  "name": "obsidian-style-markdown-editor-workspace",
+  "packageManager": "yarn@4.14.1",
+  "private": true,
+  "scripts": {
+    "build": "yarn parser build && yarn editor build && yarn demo build",
+    "demo": "yarn workspace demo",
+    "editor": "yarn workspace @codechaser-kr/obsidian-style-markdown-editor",
+    "format": "yarn parser format && yarn editor format && yarn demo format",
+    "lint": "yarn parser lint && yarn editor lint && yarn demo lint",
+    "parser": "yarn workspace @codechaser-kr/obsidian-markdown-parser",
+    "test": "yarn parser build && yarn parser test && yarn editor test",
+    "typecheck": "yarn parser build && yarn editor build:js && yarn parser typecheck && yarn editor typecheck && yarn demo typecheck"
+  },
+  "type": "module",
+  "version": "0.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

@@ -2,6 +2,8 @@
 .yarn/
 .vite/
 
+apps/demo/src/documents/
+
 dist/
 dist-ssr/
 coverage/

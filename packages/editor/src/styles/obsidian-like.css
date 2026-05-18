@@ -1,0 +1,29 @@
+.markdown-editor-theme {
+  --ose-accent: #7aa2f7;
+  --ose-bg: #1f2026;
+  --ose-border: #3b3f4a;
+  --ose-caret: #d7dae0;
+  --ose-code-bg: rgba(255, 255, 255, 0.08);
+  --ose-editor-bg: #25262d;
+  --ose-embed-bg: rgba(255, 255, 255, 0.04);
+  --ose-fg: #d7dae0;
+  --ose-focus-ring: rgba(122, 162, 247, 0.35);
+  --ose-line-number: #7f8493;
+  --ose-muted: #a4a8b5;
+  --ose-selection-bg: rgba(122, 162, 247, 0.25);
+}
+
+.markdown-editor-theme[data-theme="light"] {
+  --ose-accent: #2563eb;
+  --ose-bg: #f7f7f8;
+  --ose-border: #d8dbe3;
+  --ose-caret: #1f2937;
+  --ose-code-bg: rgba(31, 41, 55, 0.08);
+  --ose-editor-bg: #ffffff;
+  --ose-embed-bg: rgba(31, 41, 55, 0.04);
+  --ose-fg: #1f2937;
+  --ose-focus-ring: rgba(37, 99, 235, 0.22);
+  --ose-line-number: #7a8190;
+  --ose-muted: #5f6674;
+  --ose-selection-bg: rgba(37, 99, 235, 0.18);
+}
