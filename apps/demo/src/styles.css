@@ -131,6 +131,24 @@ input {
   color: var(--markdown-editor-foreground);
 }
 
+.demo-empty-documents {
+  color: var(--markdown-editor-muted);
+  font-size: 13px;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.demo-empty-state {
+  align-items: center;
+  background: var(--markdown-editor-surface);
+  border: 1px solid var(--markdown-editor-border);
+  color: var(--markdown-editor-muted);
+  display: flex;
+  justify-content: center;
+  min-height: min(70vh, 720px);
+  padding: 24px;
+}
+
 .demo-editor {
   min-height: min(70vh, 720px);
 }
