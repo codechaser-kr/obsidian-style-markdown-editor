@@ -52,6 +52,31 @@ describe("source visibility", () => {
     ]);
   });
 
+  it("이스케이프된 inline delimiter는 source 숨김 범위로 처리하지 않는다", () => {
+    expect(
+      findMarkdownSourceRangesInLine("\\**bold** and \\`code`", 0),
+    ).toEqual([]);
+  });
+
+  it("백슬래시 자체가 이스케이프되면 inline delimiter source range를 찾는다", () => {
+    expect(findMarkdownSourceRangesInLine("\\\\**bold**", 0)).toEqual([
+      {
+        kind: "EMPHASIS",
+        sourceFrom: 2,
+        sourceTo: 4,
+        syntaxFrom: 2,
+        syntaxTo: 10,
+      },
+      {
+        kind: "EMPHASIS",
+        sourceFrom: 8,
+        sourceTo: 10,
+        syntaxFrom: 2,
+        syntaxTo: 10,
+      },
+    ]);
+  });
+
   it("선택이 문법 범위 안에 있으면 source range가 활성화된다", () => {
     const [range] = findMarkdownSourceRangesInLine("**bold**", 0);
 

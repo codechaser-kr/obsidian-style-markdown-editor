@@ -4,13 +4,7 @@ import {
   type ListLineRange,
   type QuoteLineRange,
 } from "@/types";
-
-interface LineInfo {
-  from: number;
-  number: number;
-  text: string;
-  to: number;
-}
+import { getLineInfos, type LineInfo } from "@/utils/line";
 
 const FENCE_LINE_PATTERN = /^( {0,3})(`{3,}|~{3,})(.*)$/;
 const ORDERED_LIST_PATTERN =
@@ -36,28 +30,6 @@ function getCodeBlockBodyFrom(lines: readonly LineInfo[], index: number) {
 
 function getCodeBlockBodyTo(closingLine: LineInfo | undefined) {
   return closingLine ? Math.max(closingLine.from - 1, 0) : 0;
-}
-
-function getLineInfos(markdown: string) {
-  const lines: LineInfo[] = [];
-  const parts = markdown.split("\n");
-  let from = 0;
-
-  for (let index = 0; index < parts.length; index += 1) {
-    const text = parts[index] ?? "";
-    const to = from + text.length;
-
-    lines.push({
-      from,
-      number: index + 1,
-      text,
-      to,
-    });
-
-    from = to + 1;
-  }
-
-  return lines;
 }
 
 function hasRangeOverlap(

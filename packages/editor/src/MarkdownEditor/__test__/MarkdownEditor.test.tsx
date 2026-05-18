@@ -1,3 +1,5 @@
+import { EditorSelection } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -8,6 +10,22 @@ import { MarkdownEditor } from "..";
 afterEach(() => {
   cleanup();
 });
+
+function focusSelection(container: HTMLElement, anchor: number) {
+  const editor = container.querySelector(".cm-editor");
+  const view = editor instanceof HTMLElement && EditorView.findFromDOM(editor);
+
+  if (!view) {
+    throw new Error("EditorView를 찾지 못했습니다.");
+  }
+
+  view.focus();
+  view.dispatch({
+    selection: EditorSelection.single(anchor),
+  });
+
+  return view;
+}
 
 function ControlledMarkdownEditor({
   readOnly = false,
@@ -85,6 +103,64 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("중첩된 기본 inline syntax에 표시 class를 함께 적용한다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"**bold and *nested* text**"} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-bold")).not.toBeNull();
+      expect(container.querySelector(".markdown-italic")).not.toBeNull();
+    });
+  });
+
+  it("heading line surface를 level별로 적용한다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"# H1\n## H2\n###### H6"} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+      expect(container.querySelector(".markdown-heading-2")).not.toBeNull();
+      expect(container.querySelector(".markdown-heading-6")).not.toBeNull();
+    });
+
+    expect(
+      container
+        .querySelector(".markdown-heading-1")
+        ?.getAttribute("data-markdown-editor-heading-level"),
+    ).toBe("1");
+    expect(
+      container
+        .querySelector(".markdown-heading-2")
+        ?.getAttribute("data-markdown-editor-heading-level"),
+    ).toBe("2");
+    expect(
+      container
+        .querySelector(".markdown-heading-6")
+        ?.getAttribute("data-markdown-editor-heading-level"),
+    ).toBe("6");
+  });
+
+  it("heading 문법 경계에 맞지 않는 line에는 heading surface를 적용하지 않는다", async () => {
+    const { container } = render(
+      <MarkdownEditor
+        value={"   ## heading\n####### not heading\n    ## code text"}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-2")).not.toBeNull();
+    });
+
+    expect(container.querySelectorAll(".markdown-heading")).toHaveLength(1);
+    expect(
+      container
+        .querySelector(".markdown-heading")
+        ?.getAttribute("data-markdown-editor-heading-level"),
+    ).toBe("2");
+  });
+
   it("기본 블록 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor value={"> quote\n- list\n```ts\n**raw**\n```"} />,
@@ -114,10 +190,79 @@ describe("MarkdownEditor", () => {
     expect(container.querySelector(".markdown-inline-code")).toBeNull();
   });
 
+  it("heading marker는 caret이 문법 밖에 있을 때 숨기고 안에 있으면 source를 보여준다", async () => {
+    const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
+
+    focusSelection(container, 10);
+
+    await waitFor(() => {
+      expect(
+        container.querySelectorAll(".markdown-source-hidden"),
+      ).toHaveLength(1);
+    });
+
+    focusSelection(container, 2);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+    });
+  });
+
+  it("inline marker는 caret이 문법 밖에 있을 때 숨기고 안에 있으면 source를 보여준다", async () => {
+    const { container } = render(<MarkdownEditor value={"**bold**\nnext"} />);
+
+    focusSelection(container, 9);
+
+    await waitFor(() => {
+      expect(
+        container.querySelectorAll(".markdown-source-hidden"),
+      ).toHaveLength(2);
+    });
+
+    focusSelection(container, 4);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+    });
+  });
+
+  it("code 문맥 내부 embed는 위젯으로 렌더링하지 않는다", async () => {
+    const { container } = render(
+      <MarkdownEditor
+        resolveEmbedUrl={(target) => `/attachments/${target}`}
+        value={"`![[inline.png]]`\n```md\n![[block.png]]\n```\n![[real.png]]"}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-embed")).not.toBeNull();
+    });
+
+    expect(container.querySelectorAll(".markdown-embed")).toHaveLength(1);
+    expect(
+      container.querySelector(".markdown-embed__image")?.getAttribute("src"),
+    ).toBe("/attachments/real.png");
+  });
+
+  it("이스케이프된 기본 inline syntax는 표시 class와 source 숨김을 적용하지 않는다", async () => {
+    const { container } = render(<MarkdownEditor value={"\\**escaped**"} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toContain(
+        "\\**escaped**",
+      );
+    });
+
+    expect(container.querySelector(".markdown-bold")).toBeNull();
+    expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+  });
+
   it("확장 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor
-        value={"[link](https://example.com) [[Note]] #tag\n---\n$x$"}
+        value={
+          "[link](https://example.com) [[Note]] #tag [^1] ^[inline note]\n[^1]: footnote\n---\n$x$"
+        }
       />,
     );
 
@@ -125,6 +270,15 @@ describe("MarkdownEditor", () => {
       expect(container.querySelector(".markdown-external-link")).not.toBeNull();
       expect(container.querySelector(".markdown-internal-link")).not.toBeNull();
       expect(container.querySelector(".markdown-tag")).not.toBeNull();
+      expect(
+        container.querySelector(".markdown-footnote-reference"),
+      ).not.toBeNull();
+      expect(
+        container.querySelector(".markdown-footnote-inline"),
+      ).not.toBeNull();
+      expect(
+        container.querySelector(".markdown-footnote-definition"),
+      ).not.toBeNull();
       expect(
         container.querySelector(".markdown-horizontal-rule"),
       ).not.toBeNull();

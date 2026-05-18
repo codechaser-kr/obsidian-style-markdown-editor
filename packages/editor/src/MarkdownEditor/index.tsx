@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { embedExtension } from "../extensions/embed";
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
+import { markdownSyntaxContextRangesField } from "../extensions/markdownSyntaxContext";
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
 import { blockSyntaxExtension } from "../extensions/syntax/blockSyntax";
 import { extendedSyntaxExtension } from "../extensions/syntax/extendedSyntax";
@@ -78,6 +79,7 @@ export function MarkdownEditor({
       doc: valueRef.current,
       extensions: [
         markdown(),
+        markdownSyntaxContextRangesField,
         readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
         blockSyntaxExtension(),

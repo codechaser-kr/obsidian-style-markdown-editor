@@ -4,8 +4,6 @@ import {
 } from "@codechaser-kr/obsidian-style-markdown-editor";
 import { useMemo, useState } from "react";
 
-import embedFileTestMarkdown from "./documents/임베드 확장 테스트.md?raw";
-
 interface DemoDocument {
   id: string;
   title: string;
@@ -19,36 +17,26 @@ const DEMO_ATTACHMENT_URLS: Record<string, string> = {
   "주민등록초본_정경택(20251117).pdf": "/sample.pdf",
 };
 
-const DEMO_DOCUMENTS: DemoDocument[] = [
-  {
-    id: "overview",
-    title: "기본 문법",
-    value: `# Obsidian Style Markdown Editor
+const DOCUMENT_MODULES = import.meta.glob<string>("./documents/*.md", {
+  eager: true,
+  import: "default",
+  query: "?raw",
+});
 
-일반 문장입니다.
+const DEMO_DOCUMENTS: DemoDocument[] = Object.entries(DOCUMENT_MODULES)
+  .map(([path, value]) => {
+    const pathSegments = path.split("/");
+    const title = pathSegments[pathSegments.length - 1] ?? path;
 
-**bold** *italic* ~~strike~~ \`inline code\`
-
-> quote
-
-- list item
-- second item
-
-[external link](https://example.com)
-
-[[Internal Link]]
-
-![[sample.png]]
-
-![[sample.pdf#page=1&height=360]]
-`,
-  },
-  {
-    id: "embed-file-test",
-    title: "임베드 확장 테스트.md",
-    value: embedFileTestMarkdown,
-  },
-];
+    return {
+      id: title,
+      title,
+      value,
+    };
+  })
+  .sort((firstDocument, secondDocument) =>
+    firstDocument.title.localeCompare(secondDocument.title),
+  );
 
 function resolveDemoEmbedUrl(target: string) {
   return DEMO_ATTACHMENT_URLS[target];
@@ -65,8 +53,9 @@ async function resolveDemoPdfData(target: string) {
 }
 
 export function App() {
+  const hasDemoDocuments = DEMO_DOCUMENTS.length > 0;
   const [activeDocumentId, setActiveDocumentId] = useState(
-    DEMO_DOCUMENTS[0]!.id,
+    DEMO_DOCUMENTS[0]?.id ?? "",
   );
   const [isReadonly, setIsReadonly] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -79,10 +68,13 @@ export function App() {
   );
   const activeDocument = DEMO_DOCUMENTS.find(
     (document) => document.id === activeDocumentId,
-  )!;
-  const value = valueByDocumentId[activeDocumentId] ?? activeDocument.value;
-  const lineCount = value.split("\n").length;
-  const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+  );
+  const value = hasDemoDocuments
+    ? (valueByDocumentId[activeDocumentId] ?? activeDocument?.value ?? "")
+    : "";
+  const lineCount = hasDemoDocuments ? value.split("\n").length : 0;
+  const wordCount =
+    hasDemoDocuments && value.trim() ? value.trim().split(/\s+/).length : 0;
 
   const actions = useMemo<MarkdownEditorActions>(
     () => ({
@@ -107,6 +99,10 @@ export function App() {
   };
 
   const handleValueChange = (nextValue: string) => {
+    if (!activeDocument) {
+      return;
+    }
+
     setValueByDocumentId((currentValueByDocumentId) => ({
       ...currentValueByDocumentId,
       [activeDocumentId]: nextValue,
@@ -145,45 +141,55 @@ export function App() {
 
       <section className="demo-workbench">
         <nav className="demo-documents" aria-label="Demo documents">
-          {DEMO_DOCUMENTS.map((document) => (
-            <button
-              aria-current={
-                document.id === activeDocumentId ? "page" : undefined
-              }
-              className="demo-document-button"
-              key={document.id}
-              onClick={() => handleDocumentSelect(document.id)}
-              type="button"
-            >
-              {document.title}
-            </button>
-          ))}
+          {hasDemoDocuments ? (
+            DEMO_DOCUMENTS.map((document) => (
+              <button
+                aria-current={
+                  document.id === activeDocumentId ? "page" : undefined
+                }
+                className="demo-document-button"
+                key={document.id}
+                onClick={() => handleDocumentSelect(document.id)}
+                type="button"
+              >
+                {document.title}
+              </button>
+            ))
+          ) : (
+            <p className="demo-empty-documents">No demo documents</p>
+          )}
         </nav>
-        <MarkdownEditor
-          actions={actions}
-          className="demo-editor"
-          onChange={handleValueChange}
-          readOnly={isReadonly}
-          resolveEmbedUrl={resolveDemoEmbedUrl}
-          resolvePdfData={resolveDemoPdfData}
-          value={value}
-        />
-        <aside className="demo-sidebar" aria-label="Document summary">
-          <dl>
-            <div>
-              <dt>Lines</dt>
-              <dd>{lineCount}</dd>
-            </div>
-            <div>
-              <dt>Words</dt>
-              <dd>{wordCount}</dd>
-            </div>
-            <div>
-              <dt>Mode</dt>
-              <dd>{isReadonly ? "Read only" : "Editing"}</dd>
-            </div>
-          </dl>
-        </aside>
+        {hasDemoDocuments ? (
+          <>
+            <MarkdownEditor
+              actions={actions}
+              className="demo-editor"
+              onChange={handleValueChange}
+              readOnly={isReadonly}
+              resolveEmbedUrl={resolveDemoEmbedUrl}
+              resolvePdfData={resolveDemoPdfData}
+              value={value}
+            />
+            <aside className="demo-sidebar" aria-label="Document summary">
+              <dl>
+                <div>
+                  <dt>Lines</dt>
+                  <dd>{lineCount}</dd>
+                </div>
+                <div>
+                  <dt>Words</dt>
+                  <dd>{wordCount}</dd>
+                </div>
+                <div>
+                  <dt>Mode</dt>
+                  <dd>{isReadonly ? "Read only" : "Editing"}</dd>
+                </div>
+              </dl>
+            </aside>
+          </>
+        ) : (
+          <div className="demo-empty-state">No demo documents available.</div>
+        )}
       </section>
     </main>
   );

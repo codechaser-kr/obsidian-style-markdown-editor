@@ -23,8 +23,8 @@ input {
 .demo-shell {
   background:
     linear-gradient(180deg, rgba(122, 162, 247, 0.08), transparent 260px),
-    var(--ose-bg);
-  color: var(--ose-fg);
+    var(--markdown-editor-background);
+  color: var(--markdown-editor-foreground);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -44,7 +44,7 @@ input {
 }
 
 .demo-kicker {
-  color: var(--ose-accent);
+  color: var(--markdown-editor-accent);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -67,8 +67,8 @@ input {
 
 .demo-switch {
   align-items: center;
-  background: var(--ose-editor-bg);
-  border: 1px solid var(--ose-border);
+  background: var(--markdown-editor-surface);
+  border: 1px solid var(--markdown-editor-border);
   display: inline-flex;
   gap: 8px;
   min-height: 36px;
@@ -76,11 +76,11 @@ input {
 }
 
 .demo-switch input {
-  accent-color: var(--ose-accent);
+  accent-color: var(--markdown-editor-accent);
 }
 
 .demo-button {
-  background: var(--ose-accent);
+  background: var(--markdown-editor-accent);
   border: 1px solid transparent;
   color: #ffffff;
   cursor: pointer;
@@ -90,7 +90,7 @@ input {
 
 .demo-button:focus-visible,
 .demo-switch:focus-within {
-  outline: 2px solid var(--ose-focus-ring);
+  outline: 2px solid var(--markdown-editor-focus-ring);
   outline-offset: 2px;
 }
 
@@ -103,8 +103,8 @@ input {
 
 .demo-documents {
   align-self: start;
-  background: var(--ose-editor-bg);
-  border: 1px solid var(--ose-border);
+  background: var(--markdown-editor-surface);
+  border: 1px solid var(--markdown-editor-border);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -115,20 +115,38 @@ input {
 .demo-document-button {
   background: transparent;
   border: 0;
-  color: var(--ose-muted);
+  color: var(--markdown-editor-muted);
   cursor: pointer;
   padding: 10px 12px;
   text-align: left;
 }
 
 .demo-document-button[aria-current="page"] {
-  background: var(--ose-selection-bg);
-  color: var(--ose-fg);
+  background: var(--markdown-editor-selection-background);
+  color: var(--markdown-editor-foreground);
 }
 
 .demo-document-button:hover {
-  background: var(--ose-code-bg);
-  color: var(--ose-fg);
+  background: var(--markdown-editor-code-background);
+  color: var(--markdown-editor-foreground);
+}
+
+.demo-empty-documents {
+  color: var(--markdown-editor-muted);
+  font-size: 13px;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.demo-empty-state {
+  align-items: center;
+  background: var(--markdown-editor-surface);
+  border: 1px solid var(--markdown-editor-border);
+  color: var(--markdown-editor-muted);
+  display: flex;
+  justify-content: center;
+  min-height: min(70vh, 720px);
+  padding: 24px;
 }
 
 .demo-editor {
@@ -136,9 +154,9 @@ input {
 }
 
 .demo-sidebar {
-  background: var(--ose-editor-bg);
-  border: 1px solid var(--ose-border);
-  color: var(--ose-fg);
+  background: var(--markdown-editor-surface);
+  border: 1px solid var(--markdown-editor-border);
+  color: var(--markdown-editor-foreground);
   min-height: 12rem;
   padding: 16px;
 }
@@ -156,7 +174,7 @@ input {
 }
 
 .demo-sidebar dt {
-  color: var(--ose-muted);
+  color: var(--markdown-editor-muted);
   font-size: 13px;
 }
 

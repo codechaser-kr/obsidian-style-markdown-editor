@@ -4,6 +4,11 @@ import {
   type ParsedEmbedToken,
 } from "@/types";
 
+import {
+  findMarkdownSyntaxContextRanges,
+  hasMarkdownSyntaxContextOverlap,
+} from "../syntax-context";
+
 type ObsidianEmbedKindValue =
   (typeof ObsidianEmbedKind)[keyof typeof ObsidianEmbedKind];
 
@@ -105,20 +110,25 @@ function parseSizeOption(value: string) {
 
 export function findEmbeds(markdown: string): ParsedEmbedToken[] {
   const embeds: ParsedEmbedToken[] = [];
+  const excludedRanges = findMarkdownSyntaxContextRanges(markdown, {
+    includeInlineCode: true,
+  });
 
   EMBED_PATTERN.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = EMBED_PATTERN.exec(markdown)) !== null) {
     const source = match[0] ?? "";
+    const from = match.index;
+    const to = from + source.length;
     const parsed = parseEmbedContent(match[1] ?? "", source);
-    if (!parsed) {
+    if (!parsed || hasMarkdownSyntaxContextOverlap(excludedRanges, from, to)) {
       continue;
     }
 
     embeds.push({
       ...parsed,
-      from: match.index,
-      to: match.index + source.length,
+      from,
+      to,
     });
   }
 

@@ -1,7 +1,4 @@
-import {
-  findCodeBlockRanges,
-  findEmbeds,
-} from "@codechaser-kr/obsidian-markdown-parser";
+import { findEmbeds } from "@codechaser-kr/obsidian-markdown-parser";
 import { type Extension, type Range } from "@codemirror/state";
 import {
   Decoration,
@@ -11,13 +8,13 @@ import {
   ViewPlugin,
 } from "@codemirror/view";
 
-import type {
-  MarkdownEditorActions,
-  ResolveEmbedUrl,
-  ResolvePdfData,
+import {
+  MarkdownSourceRangeKind,
+  type MarkdownEditorActions,
+  type ResolveEmbedUrl,
+  type ResolvePdfData,
 } from "@/types";
-import MarkdownSourceRangeKind from "@/types/markdownSource/MarkdownSourceRangeKind";
-import { hasRangeOverlap, isRangeVisible } from "@/utils/range";
+import { isRangeVisible } from "@/utils/range";
 
 import { EmbedWidget } from "./EmbedWidget";
 
@@ -47,14 +44,12 @@ class EmbedView {
 }
 
 function buildDecorations(view: EditorView, options: EmbedExtensionOptions) {
-  const codeBlocks = findCodeBlockRanges(view.state.doc.toString());
   const decorations: Array<Range<Decoration>> = [];
   const markdown = view.state.doc.toString();
 
   for (const embed of findEmbeds(markdown)) {
     if (
       isEmbedActive(view, embed.from, embed.to) ||
-      hasRangeOverlap(codeBlocks, embed.from, embed.to) ||
       !isRangeVisible(view.visibleRanges, embed.from, embed.to)
     ) {
       continue;

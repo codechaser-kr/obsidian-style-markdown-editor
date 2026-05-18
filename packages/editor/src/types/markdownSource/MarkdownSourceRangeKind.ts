@@ -1,8 +1,8 @@
+import { BasicMarkdownSourceRangeKind } from "@codechaser-kr/obsidian-markdown-parser";
+
 const MarkdownSourceRangeKind = {
-  CODE: "CODE",
+  ...BasicMarkdownSourceRangeKind,
   EMBED: "EMBED",
-  EMPHASIS: "EMPHASIS",
-  HEADING: "HEADING",
 } as const;
 
 type MarkdownSourceRangeKind =

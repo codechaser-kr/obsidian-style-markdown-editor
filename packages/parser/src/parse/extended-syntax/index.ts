@@ -1,24 +1,26 @@
 import {
   ExtendedMarkdownSyntaxKind,
-  type CodeBlockRange,
   type ExtendedMarkdownSyntaxRange,
+  type MarkdownSyntaxContextRange,
 } from "@/types";
+import { getLineInfos, type LineInfo } from "@/utils/line";
 
-import { findCodeBlockRanges } from "../block-syntax";
 import {
   findWikiInternalLinks,
   parseMarkdownInternalLink,
 } from "../internal-link";
+import {
+  findMarkdownSyntaxContextRanges,
+  hasMarkdownSyntaxContextOverlap,
+} from "../syntax-context";
+import { isMarkdownSyntaxEscaped } from "../markdown-escape";
 import { findTags } from "../tag";
-
-interface LineInfo {
-  from: number;
-  text: string;
-  to: number;
-}
 
 const BLOCK_MATH_LINE_PATTERN = /^ {0,3}\$\$\s*$/;
 const EXTERNAL_LINK_PATTERN = /\[([^\]\n]+)\]\(([^)\n]+)\)/g;
+const FOOTNOTE_DEFINITION_LINE_PATTERN = /^( {0,3})\[\^([^\]\n]+)\]:/;
+const FOOTNOTE_INLINE_PATTERN = /\^\[((?:\\.|[^\]\\\n])*)\]/g;
+const FOOTNOTE_REFERENCE_PATTERN = /\[\^([^\]\n]+)\]/g;
 const HORIZONTAL_RULE_LINE_PATTERN =
   /^( {0,3})(?:(?:-\s*){3,}|(?:_\s*){3,}|(?:\*\s*){3,})$/;
 const INLINE_MATH_PATTERN = /(?<!\\)(?<!\$)\$(?!\$)([^\n$]+?)(?<!\\)\$(?!\$)/g;
@@ -32,7 +34,7 @@ function compareExtendedSyntaxRanges(
 
 function findBlockMathRanges(
   lines: readonly LineInfo[],
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
   let index = 0;
@@ -41,7 +43,11 @@ function findBlockMathRanges(
     const openingLine = lines[index]!;
 
     if (
-      hasRangeOverlap(codeBlocks, openingLine.from, openingLine.to) ||
+      hasMarkdownSyntaxContextOverlap(
+        excludedRanges,
+        openingLine.from,
+        openingLine.to,
+      ) ||
       !BLOCK_MATH_LINE_PATTERN.test(openingLine.text)
     ) {
       index += 1;
@@ -77,7 +83,7 @@ function findBlockMathRanges(
 
 function findExternalAndMarkdownInternalLinkRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
 
@@ -92,7 +98,7 @@ function findExternalAndMarkdownInternalLinkRanges(
 
     if (
       previousChar === "!" ||
-      hasRangeOverlap(codeBlocks, from, to) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, from, to) ||
       !source
     ) {
       continue;
@@ -112,13 +118,13 @@ function findExternalAndMarkdownInternalLinkRanges(
 
 function findHorizontalRuleRanges(
   lines: readonly LineInfo[],
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
 
   for (const line of lines) {
     if (
-      hasRangeOverlap(codeBlocks, line.from, line.to) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, line.from, line.to) ||
       !HORIZONTAL_RULE_LINE_PATTERN.test(line.text)
     ) {
       continue;
@@ -134,9 +140,100 @@ function findHorizontalRuleRanges(
   return ranges;
 }
 
+function findFootnoteDefinitionRanges(
+  lines: readonly LineInfo[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
+) {
+  const ranges: ExtendedMarkdownSyntaxRange[] = [];
+
+  for (const line of lines) {
+    if (
+      hasMarkdownSyntaxContextOverlap(excludedRanges, line.from, line.to) ||
+      !FOOTNOTE_DEFINITION_LINE_PATTERN.test(line.text)
+    ) {
+      continue;
+    }
+
+    ranges.push({
+      from: line.from,
+      kind: ExtendedMarkdownSyntaxKind.FOOTNOTE_DEFINITION,
+      to: line.to,
+    });
+  }
+
+  return ranges;
+}
+
+function findFootnoteInlineRanges(
+  markdown: string,
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
+) {
+  const ranges: ExtendedMarkdownSyntaxRange[] = [];
+
+  FOOTNOTE_INLINE_PATTERN.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = FOOTNOTE_INLINE_PATTERN.exec(markdown)) !== null) {
+    const source = match[0] ?? "";
+    const body = match[1] ?? "";
+    const from = match.index;
+    const to = from + source.length;
+
+    if (
+      !source ||
+      !body ||
+      isMarkdownSyntaxEscaped(markdown, from) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, from, to)
+    ) {
+      continue;
+    }
+
+    ranges.push({
+      from,
+      kind: ExtendedMarkdownSyntaxKind.FOOTNOTE_INLINE,
+      to,
+    });
+  }
+
+  return ranges;
+}
+
+function findFootnoteReferenceRanges(
+  markdown: string,
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
+) {
+  const ranges: ExtendedMarkdownSyntaxRange[] = [];
+
+  FOOTNOTE_REFERENCE_PATTERN.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = FOOTNOTE_REFERENCE_PATTERN.exec(markdown)) !== null) {
+    const source = match[0] ?? "";
+    const label = match[1] ?? "";
+    const from = match.index;
+    const to = from + source.length;
+
+    if (
+      !source ||
+      !label ||
+      markdown[to] === ":" ||
+      isMarkdownSyntaxEscaped(markdown, from) ||
+      hasMarkdownSyntaxContextOverlap(excludedRanges, from, to)
+    ) {
+      continue;
+    }
+
+    ranges.push({
+      from,
+      kind: ExtendedMarkdownSyntaxKind.FOOTNOTE_REFERENCE,
+      to,
+    });
+  }
+
+  return ranges;
+}
+
 function findInlineMathRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   const ranges: ExtendedMarkdownSyntaxRange[] = [];
 
@@ -147,7 +244,7 @@ function findInlineMathRanges(
     const from = match.index;
     const to = from + source.length;
 
-    if (!source || hasRangeOverlap(codeBlocks, from, to)) {
+    if (!source || hasMarkdownSyntaxContextOverlap(excludedRanges, from, to)) {
       continue;
     }
 
@@ -163,10 +260,13 @@ function findInlineMathRanges(
 
 function findTagRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   return findTags(markdown)
-    .filter((tag) => !hasRangeOverlap(codeBlocks, tag.from, tag.to))
+    .filter(
+      (tag) =>
+        !hasMarkdownSyntaxContextOverlap(excludedRanges, tag.from, tag.to),
+    )
     .map<ExtendedMarkdownSyntaxRange>((tag) => ({
       from: tag.from,
       kind: ExtendedMarkdownSyntaxKind.TAG,
@@ -176,10 +276,13 @@ function findTagRanges(
 
 function findWikiInternalLinkRanges(
   markdown: string,
-  codeBlocks: readonly CodeBlockRange[],
+  excludedRanges: readonly MarkdownSyntaxContextRange[],
 ) {
   return findWikiInternalLinks(markdown)
-    .filter((link) => !hasRangeOverlap(codeBlocks, link.from, link.to))
+    .filter(
+      (link) =>
+        !hasMarkdownSyntaxContextOverlap(excludedRanges, link.from, link.to),
+    )
     .map<ExtendedMarkdownSyntaxRange>((link) => ({
       from: link.from,
       kind: ExtendedMarkdownSyntaxKind.INTERNAL_LINK,
@@ -187,45 +290,21 @@ function findWikiInternalLinkRanges(
     }));
 }
 
-function getLineInfos(markdown: string) {
-  const lines: LineInfo[] = [];
-  const parts = markdown.split("\n");
-  let from = 0;
-
-  for (let index = 0; index < parts.length; index += 1) {
-    const text = parts[index] ?? "";
-    const to = from + text.length;
-
-    lines.push({
-      from,
-      text,
-      to,
-    });
-
-    from = to + 1;
-  }
-
-  return lines;
-}
-
-function hasRangeOverlap(
-  ranges: readonly Pick<ExtendedMarkdownSyntaxRange, "from" | "to">[],
-  from: number,
-  to: number,
-) {
-  return ranges.some((range) => from < range.to && to > range.from);
-}
-
 export function findExtendedSyntaxRanges(markdown: string) {
-  const codeBlocks = findCodeBlockRanges(markdown);
+  const excludedRanges = findMarkdownSyntaxContextRanges(markdown, {
+    includeInlineCode: true,
+  });
   const lines = getLineInfos(markdown);
 
   return [
-    ...findBlockMathRanges(lines, codeBlocks),
-    ...findExternalAndMarkdownInternalLinkRanges(markdown, codeBlocks),
-    ...findHorizontalRuleRanges(lines, codeBlocks),
-    ...findInlineMathRanges(markdown, codeBlocks),
-    ...findTagRanges(markdown, codeBlocks),
-    ...findWikiInternalLinkRanges(markdown, codeBlocks),
+    ...findBlockMathRanges(lines, excludedRanges),
+    ...findExternalAndMarkdownInternalLinkRanges(markdown, excludedRanges),
+    ...findFootnoteDefinitionRanges(lines, excludedRanges),
+    ...findFootnoteInlineRanges(markdown, excludedRanges),
+    ...findFootnoteReferenceRanges(markdown, excludedRanges),
+    ...findHorizontalRuleRanges(lines, excludedRanges),
+    ...findInlineMathRanges(markdown, excludedRanges),
+    ...findTagRanges(markdown, excludedRanges),
+    ...findWikiInternalLinkRanges(markdown, excludedRanges),
   ].sort(compareExtendedSyntaxRanges);
 }

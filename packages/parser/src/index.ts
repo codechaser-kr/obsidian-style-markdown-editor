@@ -1,4 +1,5 @@
 export {
+  findBasicMarkdownSourceRangesInLine,
   findHeadingSyntaxRange,
   findInlineSyntaxRanges,
 } from "./parse/basic-syntax";
@@ -15,9 +16,19 @@ export {
   parseMarkdownInternalLink,
   parseWikiInternalLinkContent,
 } from "./parse/internal-link";
+export {
+  isMarkdownDelimiterBoundary,
+  isMarkdownSyntaxEscaped,
+} from "./parse/markdown-escape";
+export {
+  findMarkdownSyntaxContextRanges,
+  hasMarkdownSyntaxContextOverlap,
+} from "./parse/syntax-context";
 export { findTags, parseTag } from "./parse/tag";
 export {
   BasicMarkdownSyntaxKind,
+  BasicMarkdownSourceRangeKind,
+  type BasicMarkdownSourceRange,
   type BasicMarkdownSyntaxRange,
   type CodeBlockRange,
   ExtendedMarkdownSyntaxKind,
@@ -27,6 +38,8 @@ export {
   InternalLinkSubpathType,
   type ListLineRange,
   ListMarkdownSyntaxKind,
+  MarkdownSyntaxContextKind,
+  type MarkdownSyntaxContextRange,
   ObsidianEmbedKind,
   type ParsedEmbed,
   type ParsedEmbedToken,

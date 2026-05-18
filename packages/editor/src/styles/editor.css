@@ -1,7 +1,7 @@
 .markdown-editor {
-  background: var(--ose-editor-bg, #25262d);
-  border: 1px solid var(--ose-border, #3b3f4a);
-  color: var(--ose-fg, #d7dae0);
+  background: var(--markdown-editor-surface, #25262d);
+  border: 1px solid var(--markdown-editor-border, #3b3f4a);
+  color: var(--markdown-editor-foreground, #d7dae0);
   display: flex;
   flex-direction: column;
   font-family:
@@ -18,7 +18,11 @@
 }
 
 .markdown-editor[data-readonly="true"] {
-  background: color-mix(in srgb, var(--ose-editor-bg, #25262d) 96%, black);
+  background: color-mix(
+    in srgb,
+    var(--markdown-editor-surface, #25262d) 96%,
+    black
+  );
 }
 
 .markdown-editor__view {
@@ -39,7 +43,8 @@
 }
 
 .markdown-editor__view .cm-focused {
-  outline: 2px solid var(--ose-focus-ring, rgba(122, 162, 247, 0.35));
+  outline: 2px solid
+    var(--markdown-editor-focus-ring, rgba(122, 162, 247, 0.35));
   outline-offset: -2px;
 }
 
@@ -51,7 +56,7 @@
 }
 
 .markdown-editor__view .cm-content {
-  caret-color: var(--ose-caret, #d7dae0);
+  caret-color: var(--markdown-editor-caret, #d7dae0);
   min-height: 100%;
   padding: 1rem;
 }
@@ -62,20 +67,27 @@
 
 .markdown-editor__view .cm-selectionBackground,
 .markdown-editor__view .cm-content ::selection {
-  background: var(--ose-selection-bg, rgba(122, 162, 247, 0.25));
+  background: var(
+    --markdown-editor-selection-background,
+    rgba(122, 162, 247, 0.25)
+  );
 }
 
 .markdown-editor__view .cm-placeholder {
-  color: var(--ose-muted, #a4a8b5);
+  color: var(--markdown-editor-muted, #a4a8b5);
 }
 
 .markdown-editor__view .cm-gutters {
   background: transparent;
-  border-right: 1px solid var(--ose-border, #3b3f4a);
-  color: var(--ose-line-number, #7f8493);
+  border-right: 1px solid var(--markdown-editor-border, #3b3f4a);
+  color: var(--markdown-editor-line-number, #7f8493);
 }
 
 .markdown-editor__view .cm-activeLine,
 .markdown-editor__view .cm-activeLineGutter {
-  background: color-mix(in srgb, var(--ose-accent, #7aa2f7) 10%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--markdown-editor-accent, #7aa2f7) 10%,
+    transparent
+  );
 }
