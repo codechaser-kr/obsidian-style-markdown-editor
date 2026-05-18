@@ -132,6 +132,19 @@ describe("MarkdownEditor", () => {
     ).toBe("/attachments/real.png");
   });
 
+  it("이스케이프된 기본 inline syntax는 표시 class와 source 숨김을 적용하지 않는다", async () => {
+    const { container } = render(<MarkdownEditor value={"\\**escaped**"} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toContain(
+        "\\**escaped**",
+      );
+    });
+
+    expect(container.querySelector(".markdown-bold")).toBeNull();
+    expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+  });
+
   it("확장 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor

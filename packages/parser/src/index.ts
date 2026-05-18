@@ -16,6 +16,10 @@ export {
   parseWikiInternalLinkContent,
 } from "./parse/internal-link";
 export {
+  isMarkdownDelimiterBoundary,
+  isMarkdownSyntaxEscaped,
+} from "./parse/markdown-escape";
+export {
   findMarkdownSyntaxContextRanges,
   hasMarkdownSyntaxContextOverlap,
 } from "./parse/syntax-context";

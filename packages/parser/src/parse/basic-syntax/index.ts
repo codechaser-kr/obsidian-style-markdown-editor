@@ -4,6 +4,11 @@ import {
   type HeadingSyntaxRange,
 } from "@/types";
 
+import {
+  isMarkdownDelimiterBoundary,
+  isMarkdownSyntaxEscaped,
+} from "../markdown-escape";
+
 const BOLD_ITALIC_PATTERNS = [
   /(\*\*\*)(?!\s)([^\n]*?\S)\1/g,
   /(___)(?!\s)([^\n]*?\S)\1/g,
@@ -40,6 +45,21 @@ function addDelimitedSyntaxRanges(
     }
 
     const from = lineOffset + matchIndex;
+    const marker = match[1] ?? "";
+    const endMarkerIndex = matchIndex + matchedText.length - marker.length;
+
+    if (
+      !isMarkdownDelimiterBoundary(
+        lineText,
+        matchIndex,
+        endMarkerIndex,
+        marker,
+      ) ||
+      isMarkdownSyntaxEscaped(lineText, matchIndex) ||
+      isMarkdownSyntaxEscaped(lineText, endMarkerIndex)
+    ) {
+      continue;
+    }
 
     ranges.push({
       from,

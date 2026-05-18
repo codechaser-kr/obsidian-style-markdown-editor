@@ -1,6 +1,8 @@
 import {
   findMarkdownSyntaxContextRanges,
   hasMarkdownSyntaxContextOverlap,
+  isMarkdownDelimiterBoundary,
+  isMarkdownSyntaxEscaped,
 } from "@codechaser-kr/obsidian-markdown-parser";
 import {
   type Extension,
@@ -75,6 +77,20 @@ const addDelimitedRanges = (
     const sourceFrom = lineOffset + matchIndex;
     const sourceTo = sourceFrom + matchedText.length;
     const endMarkerFrom = sourceTo - marker.length;
+    const endMarkerIndex = endMarkerFrom - lineOffset;
+
+    if (
+      !isMarkdownDelimiterBoundary(
+        lineText,
+        matchIndex,
+        endMarkerIndex,
+        marker,
+      ) ||
+      isMarkdownSyntaxEscaped(lineText, matchIndex) ||
+      isMarkdownSyntaxEscaped(lineText, endMarkerIndex)
+    ) {
+      continue;
+    }
 
     ranges.push(
       {
