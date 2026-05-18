@@ -103,6 +103,17 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("중첩된 기본 inline syntax에 표시 class를 함께 적용한다", async () => {
+    const { container } = render(
+      <MarkdownEditor value={"**bold and *nested* text**"} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-bold")).not.toBeNull();
+      expect(container.querySelector(".markdown-italic")).not.toBeNull();
+    });
+  });
+
   it("heading line surface를 level별로 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor value={"# H1\n## H2\n###### H6"} />,

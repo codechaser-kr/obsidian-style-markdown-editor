@@ -72,7 +72,7 @@ describe("parse basic syntax", () => {
     ]);
   });
 
-  it("중첩된 inline source range는 바깥 delimiter만 찾는다", () => {
+  it("중첩된 inline source range를 찾는다", () => {
     expect(
       findBasicMarkdownSourceRangesInLine("**bold and *nested* text**", 0),
     ).toEqual([
@@ -85,10 +85,39 @@ describe("parse basic syntax", () => {
       },
       {
         kind: "EMPHASIS",
+        sourceFrom: 11,
+        sourceTo: 12,
+        syntaxFrom: 11,
+        syntaxTo: 19,
+      },
+      {
+        kind: "EMPHASIS",
+        sourceFrom: 18,
+        sourceTo: 19,
+        syntaxFrom: 11,
+        syntaxTo: 19,
+      },
+      {
+        kind: "EMPHASIS",
         sourceFrom: 24,
         sourceTo: 26,
         syntaxFrom: 0,
         syntaxTo: 26,
+      },
+    ]);
+  });
+
+  it("중첩된 inline syntax range를 유지한다", () => {
+    expect(findInlineSyntaxRanges("**bold and *nested* text**", 0)).toEqual([
+      {
+        from: 0,
+        kind: "BOLD",
+        to: 26,
+      },
+      {
+        from: 11,
+        kind: "ITALIC",
+        to: 19,
       },
     ]);
   });

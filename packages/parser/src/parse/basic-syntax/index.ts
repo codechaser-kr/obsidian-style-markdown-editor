@@ -38,7 +38,9 @@ function addDelimitedSourceRanges(
 
   pattern.lastIndex = 0;
 
-  for (const match of lineText.matchAll(pattern)) {
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(lineText))) {
     const marker = match[1] ?? "";
     const matchedText = match[0] ?? "";
     const matchIndex = match.index ?? 0;
@@ -48,6 +50,7 @@ function addDelimitedSourceRanges(
       !matchedText ||
       !isDelimitedSyntaxMatch(lineText, matchIndex, matchedText, marker)
     ) {
+      pattern.lastIndex = matchIndex + 1;
       continue;
     }
 
@@ -86,7 +89,9 @@ function addDelimitedSyntaxRanges(
 
   pattern.lastIndex = 0;
 
-  for (const match of lineText.matchAll(pattern)) {
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(lineText))) {
     const matchedText = match[0] ?? "";
     const matchIndex = match.index ?? 0;
 
@@ -97,6 +102,7 @@ function addDelimitedSyntaxRanges(
     const marker = match[1] ?? "";
 
     if (!isDelimitedSyntaxMatch(lineText, matchIndex, matchedText, marker)) {
+      pattern.lastIndex = matchIndex + 1;
       continue;
     }
 
@@ -177,7 +183,7 @@ function findEmphasisSourceRanges(lineText: string, lineOffset: number) {
       }
 
       if (
-        hasSourceSyntaxOverlap(
+        hasBlockingSourceSyntaxOverlap(
           acceptedSyntaxRanges,
           openingRange.syntaxFrom,
           openingRange.syntaxTo,
@@ -218,22 +224,38 @@ function findHeadingSourceRanges(lineText: string, lineOffset: number) {
   ];
 }
 
-function hasSourceSyntaxOverlap(
+function hasBlockingSourceSyntaxOverlap(
   ranges: readonly Pick<BasicMarkdownSourceRange, "syntaxFrom" | "syntaxTo">[],
   syntaxFrom: number,
   syntaxTo: number,
 ) {
-  return ranges.some(
-    (range) => syntaxFrom < range.syntaxTo && syntaxTo > range.syntaxFrom,
-  );
+  return ranges.some((range) => {
+    if (syntaxTo <= range.syntaxFrom || syntaxFrom >= range.syntaxTo) {
+      return false;
+    }
+
+    return syntaxFrom <= range.syntaxFrom || syntaxTo >= range.syntaxTo;
+  });
 }
 
-function hasSyntaxOverlap(
-  ranges: readonly Pick<BasicMarkdownSyntaxRange, "from" | "to">[],
-  from: number,
-  to: number,
+function hasBlockingSyntaxOverlap(
+  ranges: readonly BasicMarkdownSyntaxRange[],
+  candidate: BasicMarkdownSyntaxRange,
 ) {
-  return ranges.some((range) => from < range.to && to > range.from);
+  return ranges.some((range) => {
+    if (candidate.to <= range.from || candidate.from >= range.to) {
+      return false;
+    }
+
+    if (
+      candidate.kind === BasicMarkdownSyntaxKind.INLINE_CODE ||
+      range.kind === BasicMarkdownSyntaxKind.INLINE_CODE
+    ) {
+      return true;
+    }
+
+    return candidate.from <= range.from || candidate.to >= range.to;
+  });
 }
 
 function isDelimitedSyntaxMatch(
@@ -328,7 +350,7 @@ export function findInlineSyntaxRanges(lineText: string, lineOffset = 0) {
   ].sort(compareBasicSyntaxRanges);
 
   for (const candidate of candidates) {
-    if (hasSyntaxOverlap(acceptedRanges, candidate.from, candidate.to)) {
+    if (hasBlockingSyntaxOverlap(acceptedRanges, candidate)) {
       continue;
     }
 
