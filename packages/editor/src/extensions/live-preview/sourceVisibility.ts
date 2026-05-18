@@ -1,6 +1,5 @@
 import {
   findBasicMarkdownSourceRangesInLine,
-  findMarkdownSyntaxContextRanges,
   hasMarkdownSyntaxContextOverlap,
 } from "@codechaser-kr/obsidian-markdown-parser";
 import {
@@ -17,6 +16,8 @@ import {
 } from "@codemirror/view";
 
 import type { MarkdownSourceRange } from "@/types";
+
+import { getMarkdownSyntaxContextRanges } from "../markdownSyntaxContext";
 
 class SourceVisibilityView {
   decorations: DecorationSet;
@@ -62,9 +63,7 @@ const compareMarkdownSourceRanges = (
 ) => left.sourceFrom - right.sourceFrom || left.sourceTo - right.sourceTo;
 
 const findVisibleMarkdownSourceRanges = (view: EditorView) => {
-  const excludedRanges = findMarkdownSyntaxContextRanges(
-    view.state.doc.toString(),
-  );
+  const excludedRanges = getMarkdownSyntaxContextRanges(view.state);
   const scannedLineFroms = new Set<number>();
   const ranges: MarkdownSourceRange[] = [];
 
