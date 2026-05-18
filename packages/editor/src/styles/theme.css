@@ -10,14 +10,21 @@
   --markdown-editor-code-foreground: #e5e7ef;
   --markdown-editor-surface: #25262d;
   --markdown-editor-embed-background: rgba(255, 255, 255, 0.04);
+  --markdown-editor-faint: #666666;
   --markdown-editor-foreground: #d7dae0;
   --markdown-editor-focus-ring: rgba(122, 162, 247, 0.35);
+  --markdown-editor-fold-icon-collapsed-color: var(
+    --markdown-editor-text-accent
+  );
+  --markdown-editor-fold-icon-color: var(--markdown-editor-faint);
+  --markdown-editor-fold-placeholder-color: var(--markdown-editor-faint);
   --markdown-editor-footnote-background: rgba(122, 162, 247, 0.12);
   --markdown-editor-footnote-border: rgba(122, 162, 247, 0.28);
   --markdown-editor-footnote-foreground: var(--markdown-editor-accent);
   --markdown-editor-heading-color: inherit;
-  --markdown-editor-heading-formatting-color: var(--markdown-editor-muted);
+  --markdown-editor-heading-formatting-color: var(--markdown-editor-faint);
   --markdown-editor-heading-font: inherit;
+  --markdown-editor-heading-spacing-top: 1rem;
   --markdown-editor-highlight-background: rgba(255, 208, 0, 0.28);
   --markdown-editor-highlight-foreground: var(--markdown-editor-foreground);
   --markdown-editor-h1-size: 1.618em;
@@ -39,6 +46,7 @@
   --markdown-editor-muted-background: rgba(255, 255, 255, 0.08);
   --markdown-editor-selection-background: rgba(122, 162, 247, 0.25);
   --markdown-editor-strikethrough-color: inherit;
+  --markdown-editor-text-accent: hsl(255 89.76% 75.9%);
 }
 
 .markdown-editor-theme[data-theme="light"] {
@@ -52,13 +60,19 @@
   --markdown-editor-code-foreground: #111827;
   --markdown-editor-surface: #ffffff;
   --markdown-editor-embed-background: rgba(31, 41, 55, 0.04);
+  --markdown-editor-faint: #ababab;
   --markdown-editor-foreground: #1f2937;
   --markdown-editor-focus-ring: rgba(37, 99, 235, 0.22);
+  --markdown-editor-fold-icon-collapsed-color: var(
+    --markdown-editor-text-accent
+  );
+  --markdown-editor-fold-icon-color: var(--markdown-editor-faint);
+  --markdown-editor-fold-placeholder-color: var(--markdown-editor-faint);
   --markdown-editor-footnote-background: rgba(37, 99, 235, 0.1);
   --markdown-editor-footnote-border: rgba(37, 99, 235, 0.22);
   --markdown-editor-footnote-foreground: var(--markdown-editor-accent);
   --markdown-editor-heading-color: inherit;
-  --markdown-editor-heading-formatting-color: var(--markdown-editor-muted);
+  --markdown-editor-heading-formatting-color: var(--markdown-editor-faint);
   --markdown-editor-highlight-background: rgba(255, 208, 0, 0.38);
   --markdown-editor-highlight-foreground: #111827;
   --markdown-editor-italic-color: inherit;
@@ -67,4 +81,5 @@
   --markdown-editor-muted-background: rgba(31, 41, 55, 0.08);
   --markdown-editor-selection-background: rgba(37, 99, 235, 0.18);
   --markdown-editor-strikethrough-color: inherit;
+  --markdown-editor-text-accent: hsl(258 88% 66%);
 }

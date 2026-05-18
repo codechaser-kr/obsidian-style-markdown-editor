@@ -1,8 +1,7 @@
-@import "./obsidian-like.css";
+@import "./theme.css";
 @import "./editor.css";
-@import "./live-preview.css";
 @import "./block-syntax.css";
-@import "./embed.css";
+@import "./extensions/embed.css";
 @import "./syntax.css";
 
 @tailwind base;

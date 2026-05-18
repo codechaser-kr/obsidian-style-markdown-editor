@@ -83,13 +83,46 @@ function buildDecorations(view: EditorView) {
   return Decoration.set(decorations, true);
 }
 
-function createHeadingDecoration(level: number) {
+function createHeadingDecoration(level: number, isRootHeading: boolean) {
   return Decoration.line({
     attributes: {
       "data-markdown-editor-heading-level": String(level),
     },
-    class: `markdown-heading markdown-heading-${level}`,
+    class: [
+      "markdown-heading",
+      `markdown-heading-${level}`,
+      isRootHeading ? "markdown-heading-root" : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
   });
+}
+
+function createHeadingFormattingDecoration(level: number) {
+  return Decoration.mark({
+    class: [
+      "cm-formatting",
+      "cm-formatting-header",
+      `cm-formatting-header-${level}`,
+    ].join(" "),
+  });
+}
+
+function findHeadingFormattingRange(lineText: string, lineOffset: number) {
+  const match = /^( {0,3})(#{1,6})([ \t]*)/.exec(lineText);
+
+  if (!match) {
+    return null;
+  }
+
+  const leading = match[1] ?? "";
+  const marks = match[2] ?? "";
+  const spacing = match[3] ?? "";
+
+  return {
+    from: lineOffset + leading.length,
+    to: lineOffset + leading.length + marks.length + spacing.length,
+  };
 }
 
 function getBasicSyntaxDecorations(lineText: string, lineOffset: number) {
@@ -98,8 +131,21 @@ function getBasicSyntaxDecorations(lineText: string, lineOffset: number) {
 
   if (heading) {
     decorations.push(
-      createHeadingDecoration(heading.level).range(heading.from),
+      createHeadingDecoration(heading.level, lineText.startsWith("#")).range(
+        heading.from,
+      ),
     );
+
+    const formattingRange = findHeadingFormattingRange(lineText, lineOffset);
+
+    if (formattingRange) {
+      decorations.push(
+        createHeadingFormattingDecoration(heading.level).range(
+          formattingRange.from,
+          formattingRange.to,
+        ),
+      );
+    }
   }
 
   for (const range of findInlineSyntaxRanges(lineText, lineOffset)) {

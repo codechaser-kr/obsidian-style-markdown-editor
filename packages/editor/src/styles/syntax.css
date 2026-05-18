@@ -23,6 +23,85 @@
   );
 }
 
+.markdown-editor__view .cm-line.markdown-heading-root {
+  padding-top: var(--markdown-editor-heading-spacing-top, 1rem);
+}
+
+.markdown-editor-fold-indicator {
+  display: inline-block;
+  position: relative;
+  user-select: none;
+  z-index: 1;
+}
+
+.markdown-editor-fold-indicator::before,
+.markdown-editor-fold-indicator .collapse-icon::before {
+  content: "\200B";
+}
+
+.markdown-editor-fold-indicator .collapse-icon {
+  align-items: center;
+  display: flex;
+}
+
+.markdown-editor-fold-indicator .collapse-icon svg.svg-icon {
+  color: var(
+    --markdown-editor-fold-icon-color,
+    var(--markdown-editor-muted, #a4a8b5)
+  );
+  height: 10px;
+  stroke-width: 4px;
+  transition: transform 100ms ease-in-out;
+  width: 10px;
+}
+
+.markdown-editor-fold-indicator.is-collapsed .collapse-icon svg.svg-icon {
+  color: var(
+    --markdown-editor-fold-icon-collapsed-color,
+    var(--markdown-editor-accent, #7aa2f7)
+  );
+}
+
+.markdown-editor-fold-indicator .collapse-icon.is-collapsed svg.svg-icon {
+  transform: rotate(-90deg);
+}
+
+.markdown-editor-fold-indicator .collapse-indicator {
+  cursor: pointer;
+  height: 100%;
+  inset-inline-end: 0;
+  opacity: 0;
+  padding-inline-end: 5px;
+  position: absolute;
+  top: 0;
+}
+
+.markdown-editor__view
+  .cm-line:hover
+  .markdown-editor-fold-indicator
+  .collapse-indicator,
+.markdown-editor-fold-indicator.is-collapsed .collapse-indicator,
+.markdown-editor-fold-indicator:focus-visible .collapse-indicator {
+  opacity: 1;
+}
+
+.markdown-editor-fold-indicator:focus-visible,
+.markdown-editor-fold-placeholder:focus-visible {
+  outline: 2px solid
+    var(--markdown-editor-focus-ring, rgba(122, 162, 247, 0.35));
+  outline-offset: 2px;
+}
+
+.markdown-editor-fold-placeholder {
+  color: var(
+    --markdown-editor-fold-placeholder-color,
+    var(--markdown-editor-faint, #666666)
+  );
+  cursor: pointer;
+  margin-inline-start: 0.25em;
+  user-select: none;
+}
+
 .markdown-heading-1 {
   font-size: var(--markdown-editor-h1-size, 1.618em);
   font-weight: var(--markdown-editor-h1-weight, 700);

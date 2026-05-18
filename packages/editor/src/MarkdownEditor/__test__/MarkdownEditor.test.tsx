@@ -91,6 +91,64 @@ describe("MarkdownEditor", () => {
     expect(screen.getByLabelText("현재 값").textContent).toBe("Hello");
   });
 
+  it("source view mode에서는 원문을 유지하고 live preview 표면을 적용하지 않는다", async () => {
+    const { container } = render(
+      <MarkdownEditor
+        resolveEmbedUrl={(target) => `/attachments/${target}`}
+        value={"# Heading\n\n**bold**\n\n![[sample.png]]"}
+        viewMode="source"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toContain("# Heading");
+      expect(screen.getByRole("textbox").textContent).toContain("**bold**");
+      expect(screen.getByRole("textbox").textContent).toContain(
+        "![[sample.png]]",
+      );
+    });
+
+    expect(container.querySelector(".markdown-heading")).toBeNull();
+    expect(container.querySelector(".markdown-bold")).toBeNull();
+    expect(container.querySelector(".markdown-embed")).toBeNull();
+    expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+  });
+
+  it("view mode를 source에서 live preview로 바꾸면 표면을 다시 적용한다", async () => {
+    const { container, rerender } = render(
+      <MarkdownEditor value="# Heading" viewMode="source" />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toContain("# Heading");
+    });
+    expect(container.querySelector(".markdown-heading")).toBeNull();
+
+    rerender(<MarkdownEditor value="# Heading" viewMode="live-preview" />);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading")).not.toBeNull();
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+  });
+
+  it("view mode를 live preview에서 source로 바꾸면 표면을 제거한다", async () => {
+    const { container, rerender } = render(
+      <MarkdownEditor value="# Heading" viewMode="live-preview" />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading")).not.toBeNull();
+    });
+
+    rerender(<MarkdownEditor value="# Heading" viewMode="source" />);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading")).toBeNull();
+      expect(container.querySelector(".cm-formatting-header")).toBeNull();
+    });
+  });
+
   it("기본 인라인 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor value={"# Heading\n\n**bold** `code`"} />,
@@ -125,6 +183,9 @@ describe("MarkdownEditor", () => {
       expect(container.querySelector(".markdown-heading-6")).not.toBeNull();
     });
 
+    expect(container.querySelectorAll(".markdown-heading-root")).toHaveLength(
+      3,
+    );
     expect(
       container
         .querySelector(".markdown-heading-1")
@@ -159,6 +220,7 @@ describe("MarkdownEditor", () => {
         .querySelector(".markdown-heading")
         ?.getAttribute("data-markdown-editor-heading-level"),
     ).toBe("2");
+    expect(container.querySelector(".markdown-heading-root")).toBeNull();
   });
 
   it("빈 heading은 source prefix를 숨기지 않는다", async () => {
@@ -171,6 +233,97 @@ describe("MarkdownEditor", () => {
     });
 
     expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+  });
+
+  it("줄 시작 heading에는 접기 버튼을 표시한다", async () => {
+    render(<MarkdownEditor value={"# Heading\ncontent"} />);
+
+    await waitFor(() => {
+      expect(
+        screen
+          .getByRole("button", { name: "헤딩 접기" })
+          .getAttribute("aria-expanded"),
+      ).toBe("true");
+    });
+  });
+
+  it("빈 heading과 들여쓴 heading은 접기 버튼을 표시하지 않는다", async () => {
+    render(<MarkdownEditor value={"# \n   ## Indented"} />);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("textbox")[0]?.textContent).toContain(
+        "Indented",
+      );
+    });
+
+    expect(
+      screen.queryByRole("button", { name: /헤딩 접기|헤딩 펼치기/ }),
+    ).toBeNull();
+  });
+
+  it("heading을 접으면 같은 레벨 heading 전까지 숨기고 placeholder를 표시한다", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MarkdownEditor
+        value={"# First\nchild\n## Child heading\nbody\n# Next"}
+      />,
+    );
+
+    const foldButtons = await screen.findAllByRole("button", {
+      name: "헤딩 접기",
+    });
+    const firstFoldButton = foldButtons[0];
+
+    if (!firstFoldButton) {
+      throw new Error("헤딩 접기 버튼을 찾지 못했습니다.");
+    }
+
+    await user.click(firstFoldButton);
+
+    await waitFor(() => {
+      expect(
+        screen
+          .getByRole("button", { name: "헤딩 펼치기" })
+          .getAttribute("aria-expanded"),
+      ).toBe("false");
+      expect(
+        screen.getByRole("button", { name: "접힌 헤딩 펼치기" }).textContent,
+      ).toBe("…");
+    });
+
+    expect(screen.getByRole("textbox").textContent).not.toContain("child");
+    expect(screen.getByRole("textbox").textContent).not.toContain("body");
+    expect(screen.getByRole("textbox").textContent).toContain("Next");
+  });
+
+  it("하위 heading을 접으면 상위 section은 유지하고 다음 같은 레벨 전까지만 숨긴다", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MarkdownEditor
+        value={"# Root\nintro\n## Child\nchild body\n## Sibling\nsibling body"}
+      />,
+    );
+
+    const foldButtons = await screen.findAllByRole("button", {
+      name: "헤딩 접기",
+    });
+
+    await user.click(foldButtons[1] as HTMLElement);
+
+    await waitFor(() => {
+      expect(
+        screen
+          .getByRole("button", { name: "헤딩 펼치기" })
+          .getAttribute("aria-expanded"),
+      ).toBe("false");
+    });
+
+    expect(screen.getByRole("textbox").textContent).toContain("Root");
+    expect(screen.getByRole("textbox").textContent).toContain("intro");
+    expect(screen.getByRole("textbox").textContent).toContain("Sibling");
+    expect(screen.getByRole("textbox").textContent).not.toContain("child body");
   });
 
   it("기본 블록 문법에 표시 class를 적용한다", async () => {
@@ -237,6 +390,7 @@ describe("MarkdownEditor", () => {
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
     });
   });
 

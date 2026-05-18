@@ -9,6 +9,7 @@ import { markdownSyntaxContextRangesField } from "../extensions/markdownSyntaxCo
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
 import { blockSyntaxExtension } from "../extensions/syntax/blockSyntax";
 import { extendedSyntaxExtension } from "../extensions/syntax/extendedSyntax";
+import { headingFoldingExtension } from "../extensions/syntax/headingFolding";
 import type {
   MarkdownEditorActions,
   ResolveEmbedUrl,
@@ -27,6 +28,38 @@ interface MarkdownEditorProps {
   resolveEmbedUrl?: ResolveEmbedUrl;
   resolvePdfData?: ResolvePdfData;
   value: string;
+  viewMode?: MarkdownEditorViewMode;
+}
+
+type MarkdownEditorViewMode = "live-preview" | "source";
+
+function getViewModeExtensions({
+  getActions,
+  resolveEmbedUrl,
+  resolvePdfData,
+  viewMode,
+}: {
+  getActions: () => MarkdownEditorActions | undefined;
+  resolveEmbedUrl: ResolveEmbedUrl;
+  resolvePdfData: ResolvePdfData;
+  viewMode: MarkdownEditorViewMode;
+}) {
+  if (viewMode === "source") {
+    return [];
+  }
+
+  return [
+    blockSyntaxExtension(),
+    basicSyntaxExtension(),
+    headingFoldingExtension(),
+    extendedSyntaxExtension(),
+    embedExtension({
+      getActions,
+      resolveEmbedUrl,
+      resolvePdfData,
+    }),
+    markdownSourceVisibilityExtension(),
+  ];
 }
 
 export function MarkdownEditor({
@@ -38,6 +71,7 @@ export function MarkdownEditor({
   resolveEmbedUrl,
   resolvePdfData,
   value,
+  viewMode = "live-preview",
 }: MarkdownEditorProps) {
   const editableCompartmentRef = useRef(new Compartment());
   const actionsRef = useRef(actions);
@@ -47,6 +81,8 @@ export function MarkdownEditor({
   const resolveEmbedUrlRef = useRef(resolveEmbedUrl);
   const resolvePdfDataRef = useRef(resolvePdfData);
   const valueRef = useRef(value);
+  const viewModeCompartmentRef = useRef(new Compartment());
+  const viewModeRef = useRef(viewMode);
   const viewRef = useRef<EditorView | null>(null);
 
   useEffect(() => {
@@ -82,15 +118,14 @@ export function MarkdownEditor({
         markdownSyntaxContextRangesField,
         readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
-        blockSyntaxExtension(),
-        basicSyntaxExtension(),
-        extendedSyntaxExtension(),
-        embedExtension({
-          getActions: () => actionsRef.current,
-          resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
-          resolvePdfData: (target) => resolvePdfDataRef.current?.(target),
-        }),
-        markdownSourceVisibilityExtension(),
+        viewModeCompartmentRef.current.of(
+          getViewModeExtensions({
+            getActions: () => actionsRef.current,
+            resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
+            resolvePdfData: (target) => resolvePdfDataRef.current?.(target),
+            viewMode: viewModeRef.current,
+          }),
+        ),
         EditorView.contentAttributes.of({
           "aria-label": "Markdown editor",
           "aria-multiline": "true",
@@ -142,6 +177,25 @@ export function MarkdownEditor({
       return;
     }
 
+    viewModeRef.current = viewMode;
+    view.dispatch({
+      effects: viewModeCompartmentRef.current.reconfigure(
+        getViewModeExtensions({
+          getActions: () => actionsRef.current,
+          resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
+          resolvePdfData: (target) => resolvePdfDataRef.current?.(target),
+          viewMode,
+        }),
+      ),
+    });
+  }, [viewMode]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) {
+      return;
+    }
+
     const currentValue = view.state.doc.toString();
     if (currentValue === value) {
       return;
@@ -161,6 +215,7 @@ export function MarkdownEditor({
     <div
       className={joinClassNames("markdown-editor", className)}
       data-readonly={readOnly ? "true" : "false"}
+      data-view-mode={viewMode}
     >
       <div
         className={joinClassNames("markdown-editor__view", editorClassName)}
@@ -170,4 +225,4 @@ export function MarkdownEditor({
   );
 }
 
-export type { MarkdownEditorProps };
+export type { MarkdownEditorProps, MarkdownEditorViewMode };
