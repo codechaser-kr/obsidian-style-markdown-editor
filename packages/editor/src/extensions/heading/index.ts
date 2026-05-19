@@ -1367,8 +1367,14 @@ function updateHeadingDecorations(
   activeHeadingFroms: ReadonlySet<number>,
   ranges: readonly Pick<HeadingInfo, "from" | "to">[],
 ) {
-  const from = Math.min(...ranges.map((range) => range.from));
-  const to = Math.max(...ranges.map((range) => range.to));
+  const from = ranges.reduce(
+    (minimum, range) => Math.min(minimum, range.from),
+    Infinity,
+  );
+  const to = ranges.reduce(
+    (maximum, range) => Math.max(maximum, range.to),
+    -Infinity,
+  );
   const touchedInfos = getHeadingInfosInRanges(headingState, ranges);
   const nextDecorations = buildDecorationsForInfos(
     touchedInfos,
