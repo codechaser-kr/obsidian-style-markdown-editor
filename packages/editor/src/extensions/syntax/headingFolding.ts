@@ -379,6 +379,17 @@ function scanHeadingInfos(state: EditorView["state"]) {
 }
 
 const headingFoldingEventHandlers = EditorView.domEventHandlers({
+  mousedown: (event) => {
+    const lineFrom = getHeadingFoldLineFrom(event.target);
+
+    if (lineFrom === null) {
+      return false;
+    }
+
+    event.preventDefault();
+
+    return true;
+  },
   click: (event, view) => {
     const lineFrom = getHeadingFoldLineFrom(event.target);
 

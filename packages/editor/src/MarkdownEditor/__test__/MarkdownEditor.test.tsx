@@ -1,6 +1,12 @@
 import { EditorSelection } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -245,6 +251,16 @@ describe("MarkdownEditor", () => {
           .getAttribute("aria-expanded"),
       ).toBe("true");
     });
+  });
+
+  it("heading 접기 버튼 mouse down은 editor selection을 시작하지 않는다", async () => {
+    render(<MarkdownEditor value={"# Heading\ncontent"} />);
+
+    expect(
+      fireEvent.mouseDown(
+        await screen.findByRole("button", { name: "헤딩 접기" }),
+      ),
+    ).toBe(false);
   });
 
   it("빈 heading과 들여쓴 heading은 접기 버튼을 표시하지 않는다", async () => {
