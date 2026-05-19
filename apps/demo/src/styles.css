@@ -65,7 +65,7 @@ input {
   gap: 10px;
 }
 
-.demo-switch {
+.demo-mode-control {
   align-items: center;
   background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
@@ -76,8 +76,44 @@ input {
   padding: 3px;
 }
 
-.demo-switch input {
-  accent-color: var(--markdown-editor-accent);
+.demo-mode-control legend {
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.demo-mode-control label {
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.demo-mode-control input {
+  position: absolute;
+  opacity: 0;
+}
+
+.demo-mode-control span {
+  color: var(--text-muted);
+  display: inline-flex;
+  min-height: 28px;
+  padding: 0 10px;
+  align-items: center;
+}
+
+.demo-mode-control input:checked + span {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent, #ffffff);
+}
+
+.demo-mode-control label:hover span {
+  color: var(--text-normal);
+}
+
+.demo-mode-control label:hover input:checked + span {
+  background: var(--interactive-accent-hover);
+  color: var(--text-on-accent, #ffffff);
 }
 
 .demo-button {
@@ -90,7 +126,7 @@ input {
 }
 
 .demo-button:focus-visible,
-.demo-switch:focus-within {
+.demo-mode-control:focus-within {
   outline: 2px solid var(--background-modifier-border-focus);
   outline-offset: 2px;
 }
@@ -123,13 +159,18 @@ input {
 }
 
 .demo-document-button[aria-current="page"] {
-  background: var(--text-selection);
-  color: var(--text-normal);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent, #ffffff);
 }
 
 .demo-document-button:hover {
   background: var(--code-background);
   color: var(--text-normal);
+}
+
+.demo-document-button[aria-current="page"]:hover {
+  background: var(--interactive-accent-hover);
+  color: var(--text-on-accent, #ffffff);
 }
 
 .demo-empty-documents {
