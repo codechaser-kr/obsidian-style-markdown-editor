@@ -36,8 +36,7 @@ class HeadingFoldPlaceholderWidget extends WidgetType {
 
   toDOM() {
     const element = document.createElement("span");
-    element.className =
-      "cm-foldPlaceholder markdown-editor-fold-placeholder";
+    element.className = "cm-foldPlaceholder";
     element.contentEditable = "false";
     element.dataset.markdownEditorFoldLineFrom = String(this.lineFrom);
     element.setAttribute("aria-label", "접힌 헤딩 펼치기");
@@ -70,8 +69,8 @@ class HeadingFoldToggleWidget extends WidgetType {
   toDOM() {
     const wrapper = document.createElement("div");
     wrapper.className = this.collapsed
-      ? "cm-fold-indicator markdown-editor-fold-indicator is-collapsed"
-      : "cm-fold-indicator markdown-editor-fold-indicator";
+      ? "cm-fold-indicator is-collapsed"
+      : "cm-fold-indicator";
     wrapper.contentEditable = "false";
     wrapper.dataset.markdownEditorFoldLineFrom = String(this.lineFrom);
     wrapper.setAttribute("aria-expanded", this.collapsed ? "false" : "true");
@@ -294,7 +293,7 @@ function getHeadingFoldLineFrom(target: EventTarget | null) {
   }
 
   const foldTarget = target.closest<HTMLElement>(
-    ".markdown-editor-fold-indicator, .markdown-editor-fold-placeholder",
+    ".cm-fold-indicator, .cm-foldPlaceholder",
   );
   const rawLineFrom = foldTarget?.dataset.markdownEditorFoldLineFrom;
 

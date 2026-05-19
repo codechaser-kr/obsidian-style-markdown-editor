@@ -110,7 +110,7 @@ export function App() {
   };
 
   return (
-    <main className="demo-shell markdown-editor-theme" data-theme={theme}>
+    <main className={`demo-shell markdown-editor-theme theme-${theme}`}>
       <header className="demo-header">
         <div>
           <p className="demo-kicker">Workspace Demo</p>
