@@ -2,6 +2,7 @@
 @import "./theme.css";
 @import "./editor.css";
 @import "./block-syntax.css";
+@import "./extensions/heading.css";
 @import "./extensions/embed.css";
 @import "./syntax.css";
 

@@ -1,15 +1,16 @@
+import { defaultKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { Compartment, EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorView, keymap } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
 import { embedExtension } from "../extensions/embed";
+import { headingExtensions } from "../extensions/heading";
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
 import { markdownSyntaxContextRangesField } from "../extensions/markdownSyntaxContext";
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
 import { blockSyntaxExtension } from "../extensions/syntax/blockSyntax";
 import { extendedSyntaxExtension } from "../extensions/syntax/extendedSyntax";
-import { headingFoldingExtension } from "../extensions/syntax/headingFolding";
 import type {
   MarkdownEditorActions,
   ResolveEmbedUrl,
@@ -50,8 +51,8 @@ function getViewModeExtensions({
 
   return [
     blockSyntaxExtension(),
+    ...headingExtensions(),
     basicSyntaxExtension(),
-    headingFoldingExtension(),
     extendedSyntaxExtension(),
     embedExtension({
       getActions,
@@ -132,6 +133,7 @@ export function MarkdownEditor({
           role: "textbox",
         }),
         EditorView.lineWrapping,
+        keymap.of(defaultKeymap),
         EditorView.updateListener.of((update) => {
           if (!update.docChanged) {
             return;

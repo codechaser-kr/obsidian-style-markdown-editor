@@ -1,4 +1,5 @@
 import {
+  BasicMarkdownSourceRangeKind,
   findBasicMarkdownSourceRangesInLine,
   hasMarkdownSyntaxContextOverlap,
 } from "@codechaser-kr/obsidian-markdown-parser";
@@ -96,13 +97,15 @@ export const findMarkdownSourceRangesInLine = (
   lineText: string,
   lineOffset = 0,
 ): MarkdownSourceRange[] =>
-  findBasicMarkdownSourceRangesInLine(lineText, lineOffset).map((range) => ({
-    kind: range.kind,
-    sourceFrom: range.sourceFrom,
-    sourceTo: range.sourceTo,
-    syntaxFrom: range.syntaxFrom,
-    syntaxTo: range.syntaxTo,
-  }));
+  findBasicMarkdownSourceRangesInLine(lineText, lineOffset)
+    .filter((range) => range.kind !== BasicMarkdownSourceRangeKind.HEADING)
+    .map((range) => ({
+      kind: range.kind,
+      sourceFrom: range.sourceFrom,
+      sourceTo: range.sourceTo,
+      syntaxFrom: range.syntaxFrom,
+      syntaxTo: range.syntaxTo,
+    }));
 
 export const isMarkdownSourceRangeActive = (
   range: MarkdownSourceRange,

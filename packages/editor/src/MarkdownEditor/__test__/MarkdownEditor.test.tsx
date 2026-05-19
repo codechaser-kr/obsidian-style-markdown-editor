@@ -25,6 +25,7 @@ function focusSelection(container: HTMLElement, anchor: number) {
     throw new Error("EditorView를 찾지 못했습니다.");
   }
 
+  // CodeMirror caret 위치는 접근 가능한 DOM 결과만으로 안정적으로 검증하기 어렵다.
   view.focus();
   view.dispatch({
     selection: EditorSelection.single(anchor),
@@ -54,9 +55,7 @@ describe("MarkdownEditor", () => {
   it("초기 값을 편집 영역에 표시한다", async () => {
     render(<MarkdownEditor value="# Hello" />);
 
-    expect((await screen.findByRole("textbox")).textContent).toContain(
-      "# Hello",
-    );
+    expect((await screen.findByRole("textbox")).textContent).toContain("Hello");
   });
 
   it("외부 값이 바뀌면 편집 영역 텍스트가 갱신된다", async () => {
@@ -97,6 +96,18 @@ describe("MarkdownEditor", () => {
     expect(screen.getByLabelText("현재 값").textContent).toBe("Hello");
   });
 
+  it("읽기 전용에서도 heading 표면을 유지한다", async () => {
+    const { container } = render(
+      <ControlledMarkdownEditor readOnly value="# Heading" />,
+    );
+
+    expect((await screen.findByRole("textbox")).textContent).toContain(
+      "Heading",
+    );
+    expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+    expect(container.querySelector(".cm-formatting-header")).toBeNull();
+  });
+
   it("source view mode에서는 원문을 유지하고 live preview 표면을 적용하지 않는다", async () => {
     const { container } = render(
       <MarkdownEditor
@@ -134,8 +145,8 @@ describe("MarkdownEditor", () => {
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-heading")).not.toBeNull();
-      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
     });
+    expect(container.querySelector(".cm-formatting-header")).toBeNull();
   });
 
   it("view mode를 live preview에서 source로 바꾸면 표면을 제거한다", async () => {
@@ -192,6 +203,8 @@ describe("MarkdownEditor", () => {
     expect(container.querySelectorAll(".markdown-heading-root")).toHaveLength(
       3,
     );
+    expect(container.querySelector(".HyperMD-header-1")).not.toBeNull();
+    expect(container.querySelector(".cm-header-1")).not.toBeNull();
     expect(
       container
         .querySelector(".markdown-heading-1")
@@ -229,15 +242,47 @@ describe("MarkdownEditor", () => {
     expect(container.querySelector(".markdown-heading-root")).toBeNull();
   });
 
+  it("들여쓴 heading은 indent 표면과 source prefix를 함께 렌더링한다", async () => {
+    const { container } = render(<MarkdownEditor value="   ## heading" />);
+
+    focusSelection(container, 4);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-2")).not.toBeNull();
+      expect(container.querySelector(".cm-indent-spacing")).not.toBeNull();
+      expect(container.querySelector(".cm-formatting-header-2")).not.toBeNull();
+    });
+
+    expect(
+      container.querySelector(".markdown-heading-2")?.getAttribute("style"),
+    ).toBe("text-indent: -4ch; padding-inline-start: 4ch;");
+    expect(
+      screen.queryByRole("button", { name: /헤딩 접기|헤딩 펼치기/ }),
+    ).toBeNull();
+  });
+
+  it("비활성 들여쓴 heading은 source prefix를 접고 접기 버튼을 표시하지 않는다", async () => {
+    const { container } = render(<MarkdownEditor value="   ## heading" />);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-2")).not.toBeNull();
+      expect(container.querySelector(".cm-indent-spacing")).not.toBeNull();
+    });
+
+    expect(container.querySelector(".cm-formatting-header-2")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /헤딩 접기|헤딩 펼치기/ }),
+    ).toBeNull();
+  });
+
   it("빈 heading은 source prefix를 숨기지 않는다", async () => {
     const { container } = render(<MarkdownEditor value={"# \nnext"} />);
-
-    focusSelection(container, 3);
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
     });
 
+    expect(container.querySelector(".cm-formatting-header-1")).not.toBeNull();
     expect(container.querySelector(".markdown-source-hidden")).toBeNull();
   });
 
@@ -342,6 +387,126 @@ describe("MarkdownEditor", () => {
     expect(screen.getByRole("textbox").textContent).not.toContain("child body");
   });
 
+  it("접힌 heading placeholder에서 문자를 입력하면 heading 끝에 삽입한다", async () => {
+    const user = userEvent.setup();
+
+    render(<ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />);
+
+    const foldButtons = await screen.findAllByRole("button", {
+      name: "헤딩 접기",
+    });
+
+    await user.click(foldButtons[0] as HTMLElement);
+    const placeholder = await screen.findByRole("button", {
+      name: "접힌 헤딩 펼치기",
+    });
+
+    placeholder.focus();
+    await user.keyboard("x");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("현재 값").textContent).toBe(
+        "# Foldx\nhidden\n# Next",
+      );
+    });
+  });
+
+  it("접힌 section 끝에서 왼쪽 방향키를 누르면 접힌 heading 쪽으로 이동한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <MarkdownEditor value={"# Fold\nhidden\n# Next"} />,
+    );
+
+    const foldButtons = await screen.findAllByRole("button", {
+      name: "헤딩 접기",
+    });
+
+    await user.click(foldButtons[0] as HTMLElement);
+    await screen.findByRole("button", { name: "접힌 헤딩 펼치기" });
+
+    const view = focusSelection(container, 13);
+
+    await user.keyboard("{ArrowLeft}");
+
+    expect(view.state.selection.main.from).toBeLessThanOrEqual(6);
+  });
+
+  it("heading 줄 시작에서 왼쪽 방향키를 누르면 윗줄로 이동한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <MarkdownEditor value={"위\n## 제목\n아래"} />,
+    );
+    const view = focusSelection(container, 2);
+
+    await user.keyboard("{ArrowLeft}");
+
+    expect(view.state.selection.main.from).toBe(1);
+  });
+
+  it("윗줄 끝에서 오른쪽 방향키로 heading source 앞에 진입한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <MarkdownEditor value={"위\n## 제목\n아래"} />,
+    );
+    const view = focusSelection(container, 1);
+
+    await user.keyboard("{ArrowRight}");
+
+    expect(view.state.selection.main.from).toBe(2);
+    expect(container.querySelector(".cm-formatting-header-2")).not.toBeNull();
+
+    await user.keyboard("{ArrowRight}");
+
+    expect(view.state.selection.main.from).toBeGreaterThan(2);
+  });
+
+  it("빈 줄에서 heading을 입력하면 바로 heading 표면을 적용한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ControlledMarkdownEditor value="" />);
+
+    const editor = await screen.findByRole("textbox");
+
+    await user.click(editor);
+    await user.paste("## Section title");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("현재 값").textContent).toBe(
+        "## Section title",
+      );
+      expect(container.querySelector(".markdown-heading-2")).not.toBeNull();
+    });
+  });
+
+  it("빈 줄에서 1단계 heading을 입력하면 source 공백을 유지한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ControlledMarkdownEditor value="" />);
+
+    const editor = await screen.findByRole("textbox");
+
+    await user.click(editor);
+    await user.paste("# Title");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("현재 값").textContent).toBe("# Title");
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+    });
+  });
+
+  it("heading 줄 끝에서 Enter를 누르면 다음 줄을 만든다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <ControlledMarkdownEditor value="# Heading" />,
+    );
+    const view = focusSelection(container, 9);
+
+    await user.keyboard("{Enter}");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("현재 값").textContent).toBe("# Heading\n");
+    });
+    expect(view.state.selection.main.from).toBe(10);
+  });
+
   it("기본 블록 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor value={"> quote\n- list\n```ts\n**raw**\n```"} />,
@@ -371,7 +536,7 @@ describe("MarkdownEditor", () => {
     expect(container.querySelector(".markdown-inline-code")).toBeNull();
   });
 
-  it("code block 내부 heading 후보는 heading surface와 source 숨김을 적용하지 않는다", async () => {
+  it("code block 내부 heading 후보는 heading surface와 heading prefix 처리를 적용하지 않는다", async () => {
     const { container } = render(
       <MarkdownEditor value={"```md\n# raw\n```\n# real\nnext"} />,
     );
@@ -386,26 +551,92 @@ describe("MarkdownEditor", () => {
     });
 
     expect(container.querySelectorAll(".markdown-heading")).toHaveLength(1);
-    expect(container.querySelectorAll(".markdown-source-hidden")).toHaveLength(
-      1,
-    );
+    expect(container.querySelector(".markdown-source-hidden")).toBeNull();
   });
 
-  it("heading marker는 caret이 문법 밖에 있을 때 숨기고 안에 있으면 source를 보여준다", async () => {
+  it("code block 구분자를 입력하거나 제거하면 heading surface를 즉시 갱신한다", async () => {
+    const { container, rerender } = render(
+      <MarkdownEditor value={"# Heading\nbody"} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+      expect(screen.getByRole("button", { name: "헤딩 접기" })).not.toBeNull();
+    });
+
+    rerender(<MarkdownEditor value={"```md\n# Heading\nbody\n```"} />);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-1")).toBeNull();
+      expect(screen.queryByRole("button", { name: "헤딩 접기" })).toBeNull();
+    });
+
+    rerender(<MarkdownEditor value={"# Heading\nbody"} />);
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+      expect(screen.getByRole("button", { name: "헤딩 접기" })).not.toBeNull();
+    });
+  });
+
+  it("heading marker는 caret이 문법 밖에 있을 때 replace하고 안에 있으면 source를 보여준다", async () => {
     const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
 
     focusSelection(container, 10);
 
     await waitFor(() => {
-      expect(
-        container.querySelectorAll(".markdown-source-hidden"),
-      ).toHaveLength(1);
+      expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
+      expect(container.querySelector(".cm-formatting-header")).toBeNull();
     });
 
     focusSelection(container, 2);
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-source-hidden")).toBeNull();
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+  });
+
+  it("heading marker는 focus를 잃으면 source prefix를 숨긴다", async () => {
+    const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
+    const view = focusSelection(container, 2);
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+
+    view.contentDOM.blur();
+    fireEvent.blur(view.contentDOM);
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).toBeNull();
+    });
+  });
+
+  it("heading marker는 selection range가 문법과 겹치면 source를 보여준다", async () => {
+    const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
+    const view = focusSelection(container, 10);
+
+    view.dispatch({
+      selection: EditorSelection.single(10, 2),
+    });
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+  });
+
+  it("heading marker는 mouseup 이후 selection range가 문법과 겹치면 source를 보여준다", async () => {
+    const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
+    const view = focusSelection(container, 10);
+
+    fireEvent.mouseDown(view.contentDOM);
+    view.dispatch({
+      selection: EditorSelection.single(10, 2),
+    });
+    fireEvent.mouseUp(view.contentDOM);
+
+    await waitFor(() => {
       expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
     });
   });

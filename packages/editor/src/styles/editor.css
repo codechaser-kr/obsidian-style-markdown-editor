@@ -55,6 +55,14 @@
   padding: 0 0.125rem;
 }
 
+.markdown-editor__view img.cm-widgetBuffer {
+  border: 0 !important;
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 0 !important;
+}
+
 .markdown-editor__view .cm-selectionBackground,
 .markdown-editor__view .cm-content ::selection {
   background: var(--text-selection, rgba(122, 162, 247, 0.25));
