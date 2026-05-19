@@ -1347,7 +1347,7 @@ function setHeadingSuppressActiveSelection(
 
   view.dispatch({
     effects: headingUiEffect.of({
-      hasFocus: view.hasFocus || current.hasFocus,
+      hasFocus: current.hasFocus,
       suppressActiveSelection,
     }),
   });
