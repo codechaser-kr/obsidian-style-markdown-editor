@@ -9,7 +9,12 @@ import {
   StateField,
   type Transaction,
 } from "@codemirror/state";
-import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
+import {
+  Decoration,
+  type DecorationSet,
+  EditorView,
+  ViewPlugin,
+} from "@codemirror/view";
 
 import { getMarkdownSyntaxContextRanges } from "../markdownSyntaxContext";
 import {
@@ -83,7 +88,7 @@ const foldingEventHandlers = EditorView.domEventHandlers({
   mousedown: (event, view) => {
     if (event.button === 0) {
       setHeadingSuppressActiveSelection(view, true);
-      startHeadingMouseSelection(view);
+      view.plugin(headingMouseSelectionPlugin)?.start();
     }
 
     const lineFrom = getFoldLineFrom(event.target, view);
@@ -98,6 +103,7 @@ const foldingEventHandlers = EditorView.domEventHandlers({
   },
   mouseup: (_event, view) => {
     setHeadingSuppressActiveSelection(view, false);
+    view.plugin(headingMouseSelectionPlugin)?.stop();
 
     return false;
   },
@@ -356,6 +362,36 @@ const headingAtomicRangesField = StateField.define<DecorationSet>({
     EditorView.atomicRanges.from(field, (value) => () => value),
 });
 const hiddenHeadingPrefixWidget = new HiddenHeadingPrefixWidget();
+const headingMouseSelectionPlugin = ViewPlugin.fromClass(
+  class HeadingMouseSelectionView {
+    private removeMouseUpListener: (() => void) | null = null;
+
+    constructor(private readonly view: EditorView) {}
+
+    destroy() {
+      this.stop();
+    }
+
+    start() {
+      this.stop();
+
+      const handleMouseUp = () => {
+        this.removeMouseUpListener = null;
+        setHeadingSuppressActiveSelection(this.view, false);
+      };
+
+      window.addEventListener("mouseup", handleMouseUp, { once: true });
+      this.removeMouseUpListener = () => {
+        window.removeEventListener("mouseup", handleMouseUp);
+        this.removeMouseUpListener = null;
+      };
+    }
+
+    stop() {
+      this.removeMouseUpListener?.();
+    }
+  },
+);
 const toggleFoldEffect = StateEffect.define<number>();
 
 function areNumberSetsEqual(
@@ -1352,15 +1388,6 @@ function setHeadingSuppressActiveSelection(
     }),
   });
 }
-function startHeadingMouseSelection(view: EditorView) {
-  window.addEventListener(
-    "mouseup",
-    () => {
-      setHeadingSuppressActiveSelection(view, false);
-    },
-    { once: true },
-  );
-}
 function updateHeadingDecorations(
   decorations: DecorationSet,
   headingState: HeadingState,
@@ -1459,6 +1486,7 @@ export function headingExtensions(): Extension[] {
     headingStateField,
     headingDecorationsField,
     headingAtomicRangesField,
+    headingMouseSelectionPlugin,
     EditorView.focusChangeEffect.of((state, focusing) =>
       headingUiEffect.of({
         hasFocus: focusing,
