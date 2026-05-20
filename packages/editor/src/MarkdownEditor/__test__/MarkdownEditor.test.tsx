@@ -727,7 +727,19 @@ describe("MarkdownEditor", () => {
 
   it("heading marker는 selection range가 문법과 겹치면 source를 보여준다", async () => {
     const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
-    const view = focusSelection(container, 10);
+    const view = focusSelection(container, 2);
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+
+    view.dispatch({
+      selection: EditorSelection.single(10),
+    });
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).toBeNull();
+    });
 
     view.dispatch({
       selection: EditorSelection.single(10, 2),
@@ -740,7 +752,19 @@ describe("MarkdownEditor", () => {
 
   it("heading marker는 mouseup 이후 selection range가 문법과 겹치면 source를 보여준다", async () => {
     const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
-    const view = focusSelection(container, 10);
+    const view = focusSelection(container, 2);
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+
+    view.dispatch({
+      selection: EditorSelection.single(10),
+    });
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).toBeNull();
+    });
 
     fireEvent.mouseDown(view.contentDOM);
     view.dispatch({

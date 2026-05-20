@@ -25,20 +25,6 @@ const headingUiField = StateField.define<HeadingUiState>({
 function getHeadingUiState(state: EditorState) {
   return state.field(headingUiField, false) ?? DEFAULT_HEADING_UI_STATE;
 }
-function setHeadingFocus(view: EditorView, hasFocus: boolean) {
-  const current = getHeadingUiState(view.state);
-
-  if (current.hasFocus === hasFocus) {
-    return;
-  }
-
-  view.dispatch({
-    effects: headingUiEffect.of({
-      hasFocus,
-      suppressActiveSelection: current.suppressActiveSelection,
-    }),
-  });
-}
 function setHeadingSuppressActiveSelection(
   view: EditorView,
   suppressActiveSelection: boolean,
@@ -61,6 +47,5 @@ export {
   getHeadingUiState,
   headingUiEffect,
   headingUiField,
-  setHeadingFocus,
   setHeadingSuppressActiveSelection,
 };

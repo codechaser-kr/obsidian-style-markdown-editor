@@ -2,7 +2,7 @@ import { EditorView, keymap, ViewPlugin } from "@codemirror/view";
 
 import { headingStateField, toggleFoldEffect } from "./state";
 import type { HeadingState } from "./types";
-import { setHeadingFocus, setHeadingSuppressActiveSelection } from "./uiState";
+import { setHeadingSuppressActiveSelection } from "./uiState";
 
 interface HeadingMouseSelectionPluginValue {
   start: () => void;
@@ -12,13 +12,6 @@ interface HeadingMouseSelectionPluginValue {
 let stopActiveHeadingMouseSelection: (() => void) | null = null;
 
 const foldingEventHandlers = EditorView.domEventHandlers({
-  blur: (_event, view) => {
-    queueMicrotask(() => {
-      setHeadingFocus(view, false);
-    });
-
-    return false;
-  },
   mousedown: (event, view) => {
     if (event.button === 0) {
       setHeadingSuppressActiveSelection(view, true);
@@ -38,13 +31,6 @@ const foldingEventHandlers = EditorView.domEventHandlers({
   mouseup: (_event, view) => {
     setHeadingSuppressActiveSelection(view, false);
     view.plugin(headingMouseSelectionPlugin)?.stop();
-
-    return false;
-  },
-  focus: (_event, view) => {
-    queueMicrotask(() => {
-      setHeadingFocus(view, true);
-    });
 
     return false;
   },
