@@ -834,6 +834,52 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("heading 줄 단순 클릭은 source prefix를 숨기지 않는다", async () => {
+    const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
+    const view = focusSelection(container, 2);
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+
+    fireEvent.mouseDown(view.contentDOM, {
+      button: 0,
+    });
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+
+    fireEvent.mouseUp(view.contentDOM, {
+      button: 0,
+    });
+  });
+
+  it("heading 줄 드래그 중에는 active source prefix를 억제한다", async () => {
+    const { container } = render(<MarkdownEditor value={"# Heading\nnext"} />);
+    const view = focusSelection(container, 2);
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).not.toBeNull();
+    });
+
+    fireEvent.mouseDown(view.contentDOM, {
+      button: 0,
+    });
+    fireEvent.mouseMove(window, {
+      clientX: 10,
+      clientY: 0,
+    });
+
+    await waitFor(() => {
+      expect(container.querySelector(".cm-formatting-header")).toBeNull();
+    });
+
+    fireEvent.mouseUp(window, {
+      button: 0,
+    });
+  });
+
   it("inline marker는 caret이 문법 밖에 있을 때 숨기고 안에 있으면 source를 보여준다", async () => {
     const { container } = render(<MarkdownEditor value={"**bold**\nnext"} />);
 

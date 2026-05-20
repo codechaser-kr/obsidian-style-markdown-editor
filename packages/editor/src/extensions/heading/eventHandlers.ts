@@ -5,17 +5,18 @@ import type { HeadingState } from "./types";
 import { setHeadingSuppressActiveSelection } from "./uiState";
 
 interface HeadingMouseSelectionPluginValue {
-  start: () => void;
+  start: (event: MouseEvent) => void;
   stop: () => void;
 }
+
+const MOUSE_SELECTION_DRAG_THRESHOLD = 4;
 
 let stopActiveHeadingMouseSelection: (() => void) | null = null;
 
 const foldingEventHandlers = EditorView.domEventHandlers({
   mousedown: (event, view) => {
     if (event.button === 0) {
-      setHeadingSuppressActiveSelection(view, true);
-      view.plugin(headingMouseSelectionPlugin)?.start();
+      view.plugin(headingMouseSelectionPlugin)?.start(event);
     }
 
     const lineFrom = getFoldLineFrom(event.target, view);
@@ -62,6 +63,8 @@ const headingBoundaryDeletionKeymap = keymap.of([
 const headingMouseSelectionPlugin: ViewPlugin<HeadingMouseSelectionPluginValue> =
   ViewPlugin.fromClass(
     class HeadingMouseSelectionView {
+      private dragStart: { clientX: number; clientY: number } | null = null;
+      private removeMouseMoveListener: (() => void) | null = null;
       private removeMouseUpListener: (() => void) | null = null;
 
       constructor(private readonly view: EditorView) {}
@@ -70,16 +73,28 @@ const headingMouseSelectionPlugin: ViewPlugin<HeadingMouseSelectionPluginValue> 
         this.stop();
       }
 
-      start() {
+      start(event: MouseEvent) {
         stopActiveHeadingMouseSelection?.();
-        this.clearMouseUpListener();
+        this.clearMouseListeners();
+        this.dragStart = {
+          clientX: event.clientX,
+          clientY: event.clientY,
+        };
 
+        const handleMouseMove = (moveEvent: MouseEvent) => {
+          this.suppressActiveSelectionOnDrag(moveEvent);
+        };
         const handleMouseUp = () => {
           this.stop();
         };
         const ownerWindow = this.view.dom.ownerDocument.defaultView ?? window;
 
+        ownerWindow.addEventListener("mousemove", handleMouseMove);
         ownerWindow.addEventListener("mouseup", handleMouseUp, { once: true });
+        this.removeMouseMoveListener = () => {
+          ownerWindow.removeEventListener("mousemove", handleMouseMove);
+          this.removeMouseMoveListener = null;
+        };
         this.removeMouseUpListener = () => {
           ownerWindow.removeEventListener("mouseup", handleMouseUp);
           this.removeMouseUpListener = null;
@@ -90,13 +105,31 @@ const headingMouseSelectionPlugin: ViewPlugin<HeadingMouseSelectionPluginValue> 
       }
 
       stop() {
-        this.clearMouseUpListener();
+        this.clearMouseListeners();
+        this.dragStart = null;
         stopActiveHeadingMouseSelection = null;
         setHeadingSuppressActiveSelection(this.view, false);
       }
 
-      private clearMouseUpListener() {
+      private clearMouseListeners() {
+        this.removeMouseMoveListener?.();
         this.removeMouseUpListener?.();
+      }
+
+      private suppressActiveSelectionOnDrag(event: MouseEvent) {
+        if (!this.dragStart) {
+          return;
+        }
+
+        const deltaX = event.clientX - this.dragStart.clientX;
+        const deltaY = event.clientY - this.dragStart.clientY;
+        const distance = Math.hypot(deltaX, deltaY);
+
+        if (distance < MOUSE_SELECTION_DRAG_THRESHOLD) {
+          return;
+        }
+
+        setHeadingSuppressActiveSelection(this.view, true);
       }
     },
   );
