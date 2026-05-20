@@ -2,6 +2,8 @@ import { WidgetType } from "@codemirror/view";
 
 import { createRightTriangleIconElement } from "@/icons";
 
+const FOLD_PLACEHOLDER_TEXT = "…";
+
 class FoldIndicatorWidget extends WidgetType {
   constructor(private readonly collapsed: boolean) {
     super();
@@ -53,7 +55,7 @@ class FoldPlaceholderWidget extends WidgetType {
     element.setAttribute("title", "접힌 헤딩 펼치기");
     element.setAttribute("role", "button");
     element.tabIndex = 0;
-    element.textContent = "…";
+    element.textContent = FOLD_PLACEHOLDER_TEXT;
 
     return element;
   }
