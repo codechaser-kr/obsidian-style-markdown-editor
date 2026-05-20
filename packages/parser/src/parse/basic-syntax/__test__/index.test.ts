@@ -37,7 +37,7 @@ describe("parse basic syntax", () => {
       {
         kind: "HEADING",
         sourceFrom: 10,
-        sourceTo: 12,
+        sourceTo: 13,
         syntaxFrom: 10,
         syntaxTo: 36,
       },
@@ -70,6 +70,22 @@ describe("parse basic syntax", () => {
         syntaxTo: 36,
       },
     ]);
+  });
+
+  it("heading source range는 marker 뒤 공백까지 prefix로 포함한다", () => {
+    expect(findBasicMarkdownSourceRangesInLine("   ## Heading", 0)).toEqual([
+      {
+        kind: "HEADING",
+        sourceFrom: 3,
+        sourceTo: 6,
+        syntaxFrom: 0,
+        syntaxTo: 13,
+      },
+    ]);
+  });
+
+  it("빈 heading은 source 숨김 범위로 처리하지 않는다", () => {
+    expect(findBasicMarkdownSourceRangesInLine("# ", 0)).toEqual([]);
   });
 
   it("중첩된 inline source range를 찾는다", () => {

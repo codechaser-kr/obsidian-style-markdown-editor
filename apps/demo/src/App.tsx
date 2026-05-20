@@ -10,6 +10,8 @@ interface DemoDocument {
   value: string;
 }
 
+type DemoEditorMode = "live-preview" | "read" | "source";
+
 const DEMO_ATTACHMENT_URLS: Record<string, string> = {
   "sample.pdf": "/sample.pdf",
   "sample.png": "/sample.png",
@@ -57,7 +59,7 @@ export function App() {
   const [activeDocumentId, setActiveDocumentId] = useState(
     DEMO_DOCUMENTS[0]?.id ?? "",
   );
-  const [isReadonly, setIsReadonly] = useState(false);
+  const [editorMode, setEditorMode] = useState<DemoEditorMode>("live-preview");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [valueByDocumentId, setValueByDocumentId] = useState<
     Record<string, string>
@@ -75,6 +77,8 @@ export function App() {
   const lineCount = hasDemoDocuments ? value.split("\n").length : 0;
   const wordCount =
     hasDemoDocuments && value.trim() ? value.trim().split(/\s+/).length : 0;
+  const isReadonly = editorMode === "read";
+  const viewMode = editorMode === "source" ? "source" : "live-preview";
 
   const actions = useMemo<MarkdownEditorActions>(
     () => ({
@@ -110,21 +114,43 @@ export function App() {
   };
 
   return (
-    <main className="demo-shell markdown-editor-theme" data-theme={theme}>
+    <main className={`demo-shell markdown-editor-theme theme-${theme}`}>
       <header className="demo-header">
         <div>
           <p className="demo-kicker">Workspace Demo</p>
           <h1>Obsidian Style Markdown Editor</h1>
         </div>
         <div className="demo-controls" aria-label="Editor controls">
-          <label className="demo-switch">
-            <input
-              checked={isReadonly}
-              onChange={(event) => setIsReadonly(event.target.checked)}
-              type="checkbox"
-            />
-            <span>Read only</span>
-          </label>
+          <fieldset className="demo-mode-control">
+            <legend>Editor mode</legend>
+            <label>
+              <input
+                checked={editorMode === "source"}
+                name="demo-editor-mode"
+                onChange={() => setEditorMode("source")}
+                type="radio"
+              />
+              <span>원본</span>
+            </label>
+            <label>
+              <input
+                checked={editorMode === "live-preview"}
+                name="demo-editor-mode"
+                onChange={() => setEditorMode("live-preview")}
+                type="radio"
+              />
+              <span>라이브뷰</span>
+            </label>
+            <label>
+              <input
+                checked={editorMode === "read"}
+                name="demo-editor-mode"
+                onChange={() => setEditorMode("read")}
+                type="radio"
+              />
+              <span>읽기</span>
+            </label>
+          </fieldset>
           <button
             className="demo-button"
             onClick={() =>
@@ -169,6 +195,7 @@ export function App() {
               resolveEmbedUrl={resolveDemoEmbedUrl}
               resolvePdfData={resolveDemoPdfData}
               value={value}
+              viewMode={viewMode}
             />
             <aside className="demo-sidebar" aria-label="Document summary">
               <dl>
@@ -182,7 +209,13 @@ export function App() {
                 </div>
                 <div>
                   <dt>Mode</dt>
-                  <dd>{isReadonly ? "Read only" : "Editing"}</dd>
+                  <dd>
+                    {editorMode === "source"
+                      ? "원본"
+                      : editorMode === "read"
+                        ? "읽기"
+                        : "라이브뷰"}
+                  </dd>
                 </div>
               </dl>
             </aside>

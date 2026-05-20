@@ -1,3 +1,94 @@
+@font-face {
+  font-family: "Inter";
+  font-display: swap;
+  font-style: normal;
+  font-weight: 200;
+  src: url("./fonts/inter/Inter-ExtraLight.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-display: swap;
+  font-style: normal;
+  font-weight: 300;
+  src: url("./fonts/inter/Inter-Light.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+  src: url("./fonts/inter/Inter-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-display: swap;
+  font-style: italic;
+  font-weight: 400;
+  src: url("./fonts/inter/Inter-Italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-display: swap;
+  font-style: normal;
+  font-weight: 600;
+  src: url("./fonts/inter/Inter-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-display: swap;
+  font-style: normal;
+  font-weight: 800;
+  src: url("./fonts/inter/Inter-ExtraBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-display: swap;
+  font-style: italic;
+  font-weight: 800;
+  src: url("./fonts/inter/Inter-ExtraBoldItalic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+  src: url("./fonts/source-code-pro/SourceCodePro-Regular.ttf")
+    format("truetype");
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-display: swap;
+  font-style: italic;
+  font-weight: 400;
+  src: url("./fonts/source-code-pro/SourceCodePro-Italic.ttf")
+    format("truetype");
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-display: swap;
+  font-style: normal;
+  font-weight: 700;
+  src: url("./fonts/source-code-pro/SourceCodePro-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-display: swap;
+  font-style: italic;
+  font-weight: 700;
+  src: url("./fonts/source-code-pro/SourceCodePro-BoldItalic.ttf")
+    format("truetype");
+}
+
 :root {
   background: #15171d;
   color: #d7dae0;
@@ -23,8 +114,8 @@ input {
 .demo-shell {
   background:
     linear-gradient(180deg, rgba(122, 162, 247, 0.08), transparent 260px),
-    var(--markdown-editor-background);
-  color: var(--markdown-editor-foreground);
+    var(--background-primary);
+  color: var(--text-normal);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -44,7 +135,7 @@ input {
 }
 
 .demo-kicker {
-  color: var(--markdown-editor-accent);
+  color: var(--text-accent);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -65,22 +156,59 @@ input {
   gap: 10px;
 }
 
-.demo-switch {
+.demo-mode-control {
   align-items: center;
-  background: var(--markdown-editor-surface);
-  border: 1px solid var(--markdown-editor-border);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
   display: inline-flex;
-  gap: 8px;
+  gap: 4px;
   min-height: 36px;
-  padding: 0 12px;
+  margin: 0;
+  padding: 3px;
 }
 
-.demo-switch input {
-  accent-color: var(--markdown-editor-accent);
+.demo-mode-control legend {
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.demo-mode-control label {
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.demo-mode-control input {
+  position: absolute;
+  opacity: 0;
+}
+
+.demo-mode-control span {
+  color: var(--text-muted);
+  display: inline-flex;
+  min-height: 28px;
+  padding: 0 10px;
+  align-items: center;
+}
+
+.demo-mode-control input:checked + span {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent, #ffffff);
+}
+
+.demo-mode-control label:hover span {
+  color: var(--text-normal);
+}
+
+.demo-mode-control label:hover input:checked + span {
+  background: var(--interactive-accent-hover);
+  color: var(--text-on-accent, #ffffff);
 }
 
 .demo-button {
-  background: var(--markdown-editor-accent);
+  background: var(--interactive-accent);
   border: 1px solid transparent;
   color: #ffffff;
   cursor: pointer;
@@ -89,8 +217,8 @@ input {
 }
 
 .demo-button:focus-visible,
-.demo-switch:focus-within {
-  outline: 2px solid var(--markdown-editor-focus-ring);
+.demo-mode-control:focus-within {
+  outline: 2px solid var(--background-modifier-border-focus);
   outline-offset: 2px;
 }
 
@@ -103,8 +231,8 @@ input {
 
 .demo-documents {
   align-self: start;
-  background: var(--markdown-editor-surface);
-  border: 1px solid var(--markdown-editor-border);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -115,24 +243,29 @@ input {
 .demo-document-button {
   background: transparent;
   border: 0;
-  color: var(--markdown-editor-muted);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 10px 12px;
   text-align: left;
 }
 
 .demo-document-button[aria-current="page"] {
-  background: var(--markdown-editor-selection-background);
-  color: var(--markdown-editor-foreground);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent, #ffffff);
 }
 
 .demo-document-button:hover {
-  background: var(--markdown-editor-code-background);
-  color: var(--markdown-editor-foreground);
+  background: var(--code-background);
+  color: var(--text-normal);
+}
+
+.demo-document-button[aria-current="page"]:hover {
+  background: var(--interactive-accent-hover);
+  color: var(--text-on-accent, #ffffff);
 }
 
 .demo-empty-documents {
-  color: var(--markdown-editor-muted);
+  color: var(--text-muted);
   font-size: 13px;
   margin: 0;
   padding: 10px 12px;
@@ -140,9 +273,9 @@ input {
 
 .demo-empty-state {
   align-items: center;
-  background: var(--markdown-editor-surface);
-  border: 1px solid var(--markdown-editor-border);
-  color: var(--markdown-editor-muted);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
   display: flex;
   justify-content: center;
   min-height: min(70vh, 720px);
@@ -154,9 +287,9 @@ input {
 }
 
 .demo-sidebar {
-  background: var(--markdown-editor-surface);
-  border: 1px solid var(--markdown-editor-border);
-  color: var(--markdown-editor-foreground);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
   min-height: 12rem;
   padding: 16px;
 }
@@ -174,7 +307,7 @@ input {
 }
 
 .demo-sidebar dt {
-  color: var(--markdown-editor-muted);
+  color: var(--text-muted);
   font-size: 13px;
 }
 

@@ -1,6 +1,5 @@
 import {
   BasicMarkdownSyntaxKind,
-  findHeadingSyntaxRange,
   findInlineSyntaxRanges,
   hasMarkdownSyntaxContextOverlap,
   type BasicMarkdownSyntaxRange,
@@ -83,24 +82,8 @@ function buildDecorations(view: EditorView) {
   return Decoration.set(decorations, true);
 }
 
-function createHeadingDecoration(level: number) {
-  return Decoration.line({
-    attributes: {
-      "data-markdown-editor-heading-level": String(level),
-    },
-    class: `markdown-heading markdown-heading-${level}`,
-  });
-}
-
 function getBasicSyntaxDecorations(lineText: string, lineOffset: number) {
   const decorations: Array<Range<Decoration>> = [];
-  const heading = findHeadingSyntaxRange(lineText, lineOffset);
-
-  if (heading) {
-    decorations.push(
-      createHeadingDecoration(heading.level).range(heading.from),
-    );
-  }
 
   for (const range of findInlineSyntaxRanges(lineText, lineOffset)) {
     decorations.push(

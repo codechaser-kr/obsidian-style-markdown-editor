@@ -1,9 +1,0 @@
-.markdown-source-hidden {
-  color: transparent;
-  font-size: 0;
-  letter-spacing: 0;
-}
-
-.markdown-source-hidden::selection {
-  background: transparent;
-}

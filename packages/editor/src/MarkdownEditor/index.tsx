@@ -1,9 +1,14 @@
+import { defaultKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { Compartment, EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorView, keymap } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
 import { embedExtension } from "../extensions/embed";
+import {
+  headingExtensions,
+  headingStateExtension,
+} from "../extensions/heading";
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
 import { markdownSyntaxContextRangesField } from "../extensions/markdownSyntaxContext";
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
@@ -27,6 +32,38 @@ interface MarkdownEditorProps {
   resolveEmbedUrl?: ResolveEmbedUrl;
   resolvePdfData?: ResolvePdfData;
   value: string;
+  viewMode?: MarkdownEditorViewMode;
+}
+
+type MarkdownEditorViewMode = "live-preview" | "source";
+
+function getViewModeExtensions({
+  getActions,
+  resolveEmbedUrl,
+  resolvePdfData,
+  viewMode,
+}: {
+  getActions: () => MarkdownEditorActions | undefined;
+  resolveEmbedUrl: ResolveEmbedUrl;
+  resolvePdfData: ResolvePdfData;
+  viewMode: MarkdownEditorViewMode;
+}) {
+  if (viewMode === "source") {
+    return [];
+  }
+
+  return [
+    blockSyntaxExtension(),
+    ...headingExtensions(),
+    basicSyntaxExtension(),
+    extendedSyntaxExtension(),
+    embedExtension({
+      getActions,
+      resolveEmbedUrl,
+      resolvePdfData,
+    }),
+    markdownSourceVisibilityExtension(),
+  ];
 }
 
 export function MarkdownEditor({
@@ -38,6 +75,7 @@ export function MarkdownEditor({
   resolveEmbedUrl,
   resolvePdfData,
   value,
+  viewMode = "live-preview",
 }: MarkdownEditorProps) {
   const editableCompartmentRef = useRef(new Compartment());
   const actionsRef = useRef(actions);
@@ -47,6 +85,8 @@ export function MarkdownEditor({
   const resolveEmbedUrlRef = useRef(resolveEmbedUrl);
   const resolvePdfDataRef = useRef(resolvePdfData);
   const valueRef = useRef(value);
+  const viewModeCompartmentRef = useRef(new Compartment());
+  const viewModeRef = useRef(viewMode);
   const viewRef = useRef<EditorView | null>(null);
 
   useEffect(() => {
@@ -80,23 +120,24 @@ export function MarkdownEditor({
       extensions: [
         markdown(),
         markdownSyntaxContextRangesField,
+        headingStateExtension(),
         readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
-        blockSyntaxExtension(),
-        basicSyntaxExtension(),
-        extendedSyntaxExtension(),
-        embedExtension({
-          getActions: () => actionsRef.current,
-          resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
-          resolvePdfData: (target) => resolvePdfDataRef.current?.(target),
-        }),
-        markdownSourceVisibilityExtension(),
+        viewModeCompartmentRef.current.of(
+          getViewModeExtensions({
+            getActions: () => actionsRef.current,
+            resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
+            resolvePdfData: (target) => resolvePdfDataRef.current?.(target),
+            viewMode: viewModeRef.current,
+          }),
+        ),
         EditorView.contentAttributes.of({
           "aria-label": "Markdown editor",
           "aria-multiline": "true",
           role: "textbox",
         }),
         EditorView.lineWrapping,
+        keymap.of(defaultKeymap),
         EditorView.updateListener.of((update) => {
           if (!update.docChanged) {
             return;
@@ -142,6 +183,25 @@ export function MarkdownEditor({
       return;
     }
 
+    viewModeRef.current = viewMode;
+    view.dispatch({
+      effects: viewModeCompartmentRef.current.reconfigure(
+        getViewModeExtensions({
+          getActions: () => actionsRef.current,
+          resolveEmbedUrl: (target) => resolveEmbedUrlRef.current?.(target),
+          resolvePdfData: (target) => resolvePdfDataRef.current?.(target),
+          viewMode,
+        }),
+      ),
+    });
+  }, [viewMode]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) {
+      return;
+    }
+
     const currentValue = view.state.doc.toString();
     if (currentValue === value) {
       return;
@@ -161,6 +221,7 @@ export function MarkdownEditor({
     <div
       className={joinClassNames("markdown-editor", className)}
       data-readonly={readOnly ? "true" : "false"}
+      data-view-mode={viewMode}
     >
       <div
         className={joinClassNames("markdown-editor__view", editorClassName)}
@@ -170,4 +231,4 @@ export function MarkdownEditor({
   );
 }
 
-export type { MarkdownEditorProps };
+export type { MarkdownEditorProps, MarkdownEditorViewMode };

@@ -1,0 +1,1 @@
+export { createRightTriangleIconElement } from "./RightTriangleIcon";

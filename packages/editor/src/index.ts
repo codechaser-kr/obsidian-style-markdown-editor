@@ -1,4 +1,8 @@
-export { MarkdownEditor, type MarkdownEditorProps } from "./MarkdownEditor";
+export {
+  MarkdownEditor,
+  type MarkdownEditorProps,
+  type MarkdownEditorViewMode,
+} from "./MarkdownEditor";
 export type {
   EmbedMeta,
   MarkdownEditorActions,

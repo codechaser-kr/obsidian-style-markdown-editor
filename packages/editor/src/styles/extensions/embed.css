@@ -1,12 +1,9 @@
 .markdown-embed {
   align-items: stretch;
-  background: var(
-    --markdown-editor-embed-background,
-    rgba(255, 255, 255, 0.04)
-  );
-  border: 1px solid var(--markdown-editor-border, #3b3f4a);
+  background: var(--background-primary-alt, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--background-modifier-border, #363636);
   border-radius: 6px;
-  color: var(--markdown-editor-foreground, #d7dae0);
+  color: var(--text-normal, #dadada);
   display: inline-flex;
   gap: 0.5rem;
   max-width: 100%;
@@ -28,7 +25,7 @@
 }
 
 .markdown-embed__content--missing {
-  color: var(--markdown-editor-muted, #a4a8b5);
+  color: var(--text-muted, #b3b3b3);
   font-size: 0.92em;
 }
 
@@ -40,7 +37,7 @@
 }
 
 .markdown-embed__link {
-  color: var(--markdown-editor-accent, #7aa2f7);
+  color: var(--link-color, var(--text-accent, #8a5cf5));
   text-decoration: none;
 }
 
@@ -56,16 +53,13 @@
 }
 
 .markdown-embed--missing:hover {
-  background: var(
-    --markdown-editor-muted-background,
-    rgba(255, 255, 255, 0.08)
-  );
-  color: var(--markdown-editor-foreground, #d7dae0);
+  background: var(--background-modifier-hover, rgba(255, 255, 255, 0.08));
+  color: var(--text-normal, #dadada);
 }
 
 .markdown-pdf-canvas {
   align-items: center;
-  background: var(--markdown-editor-background, #15171c);
+  background: var(--background-primary, #1e1e1e);
   display: flex;
   flex: 1 1 auto;
   justify-content: center;
@@ -74,12 +68,12 @@
 }
 
 .markdown-pdf-canvas__link {
-  color: var(--markdown-editor-accent, #7aa2f7);
+  color: var(--link-color, var(--text-accent, #8a5cf5));
   text-decoration: none;
 }
 
 .markdown-pdf-embed {
-  border: 1px solid var(--markdown-editor-border, #3b3f4a);
+  border: 1px solid var(--background-modifier-border, #363636);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -90,7 +84,7 @@
 }
 
 .markdown-pdf-embed > .markdown-source-button {
-  background: var(--markdown-editor-background, #15171c);
+  background: var(--background-primary, #1e1e1e);
   position: absolute;
   right: 2.75rem;
   top: 0.375rem;
@@ -102,8 +96,8 @@
 }
 
 .markdown-pdf-menu__content {
-  background: var(--markdown-editor-background, #15171c);
-  border: 1px solid var(--markdown-editor-border, #3b3f4a);
+  background: var(--background-primary, #1e1e1e);
+  border: 1px solid var(--background-modifier-border, #363636);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
   min-width: 11rem;
@@ -118,7 +112,7 @@
 .markdown-pdf-menu__trigger {
   background: transparent;
   border: 0;
-  color: var(--markdown-editor-foreground, #d7dae0);
+  color: var(--text-normal, #dadada);
   cursor: pointer;
   font: inherit;
 }
@@ -132,17 +126,14 @@
 }
 
 .markdown-pdf-menu__item:disabled {
-  color: var(--markdown-editor-muted, #a4a8b5);
+  color: var(--text-muted, #b3b3b3);
   cursor: default;
   opacity: 0.5;
 }
 
 .markdown-pdf-menu__item:not(:disabled):hover,
 .markdown-pdf-menu__trigger:hover {
-  background: var(
-    --markdown-editor-muted-background,
-    rgba(255, 255, 255, 0.08)
-  );
+  background: var(--background-modifier-hover, rgba(255, 255, 255, 0.08));
 }
 
 .markdown-pdf-menu__trigger {
@@ -155,8 +146,8 @@
 
 .markdown-pdf-toolbar {
   align-items: center;
-  background: var(--markdown-editor-background, #15171c);
-  border-bottom: 1px solid var(--markdown-editor-border, #3b3f4a);
+  background: var(--background-primary, #1e1e1e);
+  border-bottom: 1px solid var(--background-modifier-border, #363636);
   display: flex;
   flex: 0 0 auto;
   gap: 0.5rem;
@@ -165,7 +156,7 @@
 }
 
 .markdown-pdf-toolbar__title {
-  color: var(--markdown-editor-muted, #a4a8b5);
+  color: var(--text-muted, #b3b3b3);
   flex: 1 1 auto;
   font-size: 0.875rem;
   min-width: 0;
@@ -185,10 +176,10 @@
 
 .markdown-source-button {
   align-items: center;
-  background: var(--markdown-editor-background, #15171c);
-  border: 1px solid var(--markdown-editor-border, #3b3f4a);
+  background: var(--background-primary, #1e1e1e);
+  border: 1px solid var(--background-modifier-border, #363636);
   border-radius: 4px;
-  color: var(--markdown-editor-muted, #a4a8b5);
+  color: var(--text-muted, #b3b3b3);
   cursor: pointer;
   display: inline-flex;
   flex: 0 0 auto;
@@ -199,5 +190,5 @@
 }
 
 .markdown-source-button:hover {
-  color: var(--markdown-editor-foreground, #d7dae0);
+  color: var(--text-normal, #dadada);
 }
