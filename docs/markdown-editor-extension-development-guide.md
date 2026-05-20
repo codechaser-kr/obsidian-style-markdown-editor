@@ -204,7 +204,8 @@ MarkdownEditor 확장은 먼저 "어떤 종류의 문제를 푸는 확장인가"
    - 외부 import 그룹과 프로젝트 내부 import 그룹 사이에는 빈 줄을 둔다.
    - 같은 import 그룹 안의 import문 사이에는 빈 줄을 두지 않는다.
    - 각 그룹 안의 import문은 `from` path를 기준으로 이름순 정렬한다.
-   - 타입 전용 import는 가능하면 `type`으로 분리한다.
+   - 타입 전용 import는 `import type` 또는 인라인 `type` specifier로 표시한다.
+     같은 경로에서 값과 타입을 함께 가져오면 인라인 `type`을 사용할 수 있다.
 2. 타입
    - 해당 확장 내부에서만 소비되는 타입과 외부에서 참조되는 타입을 구분한다.
    - 해당 확장이 소유하는 구조를 먼저 둔다.
@@ -221,7 +222,7 @@ MarkdownEditor 확장은 먼저 "어떤 종류의 문제를 푸는 확장인가"
 6. 함수
    - 확장 내부에서만 사용되는 함수와 외부에서 참조되는 함수를 구분한다.
    - 내부 함수 그룹과 외부 공개 함수 그룹 사이에는 빈 줄을 둔다.
-   - 이름순으로 정렬한다.
+   - 각 그룹 내에서 이름순으로 정렬한다.
 
 정렬 요청을 처리할 때는 아래 순서로 확인한다.
 
@@ -423,7 +424,7 @@ source 노출이나 active 상태가 selection에 의존하는 확장은 단일 
 - 외부 인덱스 변경과 일반 문서 변경을 구분하는가.
 - widget 동등성 비교 또는 runtime state 분리로 DOM 재생성 비용을 줄였는가.
 - 전체 재빌드가 남아 있다면 그 조건이 드물고 명시적인가.
-- 줄 단위 스캔이 필요하면 루프 안에서 `state.doc.line(lineNumber)`를 반복 호출하지 않는가. `iterLines()`와 position 누적으로 line text, from, to, line number를 함께 계산할 수 있는지 확인한다.
+- 줄 단위 스캔이 필요하면 루프 안에서 `state.doc.line(lineNumber)`를 반복 호출하지 않는가. `iterLines()`는 줄 번호가 아니라 position을 인자로 받으므로 `state.doc.line(start).from`, `state.doc.line(end).to` 같은 위치를 전달하고, position 누적으로 line text, from, to, line number를 함께 계산할 수 있는지 확인한다.
 - 접힘, placeholder, source visibility처럼 상태 변경이 decoration 제거를 동반하는 경우, 상태 변경만으로 끝나지 않고 기존 decoration을 제거할 갱신 범위가 함께 계산되는가.
 
 ### 6. 사용자 결과 중심으로 테스트를 작성한다

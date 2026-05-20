@@ -39,8 +39,9 @@ export default ObsidianEmbedKind;
 도메인별 `index.ts`는 해당 디렉터리의 타입을 다시 export합니다.
 `src/types/index.ts`는 public type export barrel 역할을 맡습니다.
 
-같은 배럴에서 같은 이름의 값 export와 type export를 동시에 선언하지 않습니다.
-DTS 생성과 lint에서 중복 식별자로 처리될 수 있습니다.
+같은 배럴에서 서로 다른 모듈의 같은 이름 식별자를 중복 export하지 않습니다.
+동일 모듈에서 정의한 같은 이름의 값과 타입 쌍은 예외로 합니다. DTS 생성과
+lint에서 중복 식별자로 처리되는 경우는 배럴 export 방식을 조정합니다.
 
 ## 패키지 내부 import
 
@@ -156,7 +157,8 @@ editor 패키지의 UI는 Ark UI/Tailwind와 CSS variable contract를 기준으�
    - 외부 import와 프로젝트 내부 import를 분리합니다.
    - 두 import 그룹 사이에만 빈 줄을 둡니다.
    - 각 그룹 안의 import문은 `from` path를 기준으로 이름순 정렬합니다.
-   - 타입 전용 import는 가능하면 `type`으로 분리합니다.
+   - 타입 전용 import는 `import type` 또는 인라인 `type` specifier로 표시합니다.
+     같은 경로에서 값과 타입을 함께 가져오면 인라인 `type`을 사용할 수 있습니다.
 2. 타입
    - 해당 확장이 소유하는 구조를 먼저 둡니다.
    - 내부 전용 타입과 외부 공개 타입을 구분합니다.
@@ -169,6 +171,7 @@ editor 패키지의 UI는 Ark UI/Tailwind와 CSS variable contract를 기준으�
    - 상수와 달리 런타임 상태나 참조를 담는 선언을 둡니다.
 6. 함수
    - 내부 전용 함수와 외부 공개 함수를 구분합니다.
+   - 각 그룹 안에서 이름순으로 정렬합니다.
 
 ### `.tsx` 파일
 
@@ -179,7 +182,8 @@ TSX 파일은 React 컴포넌트의 읽기 흐름을 우선합니다. 파일 내
    - 외부 import와 프로젝트 내부 import를 분리합니다.
    - 두 import 그룹 사이에만 빈 줄을 둡니다.
    - 각 그룹 안의 import문은 `from` path를 기준으로 이름순 정렬합니다.
-   - 타입 전용 import는 가능하면 `type`으로 분리합니다.
+   - 타입 전용 import는 `import type` 또는 인라인 `type` specifier로 표시합니다.
+     같은 경로에서 값과 타입을 함께 가져오면 인라인 `type`을 사용할 수 있습니다.
 2. 타입
    - 컴포넌트 props 타입은 해당 컴포넌트 바로 위에 둡니다.
    - 여러 컴포넌트가 공유하는 타입은 import 다음의 타입 묶음에 둡니다.
@@ -190,6 +194,7 @@ TSX 파일은 React 컴포넌트의 읽기 흐름을 우선합니다. 파일 내
 4. 보조 함수
    - React hook을 사용하지 않는 순수 보조 함수를 둡니다.
    - 내부 전용 함수와 외부 공개 함수를 구분합니다.
+   - 각 그룹 안에서 이름순으로 정렬합니다.
 5. 보조 컴포넌트
    - 파일 내부에서만 쓰는 작은 컴포넌트를 둡니다.
    - props 타입은 각 보조 컴포넌트 바로 위에 둡니다.
