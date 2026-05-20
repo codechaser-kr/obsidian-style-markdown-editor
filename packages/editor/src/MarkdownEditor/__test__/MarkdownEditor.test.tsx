@@ -471,6 +471,63 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("접힌 heading placeholder 끝에서 입력하면 section을 펼치고 접힌 내용 끝에 삽입한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />,
+    );
+
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(2);
+    });
+
+    await user.click(getFoldIndicators(container)[0] as HTMLElement);
+    await waitFor(() => {
+      expect(getFoldPlaceholder(container)).not.toBeNull();
+    });
+    focusSelection(container, "# Fold\nhidden\n".length);
+
+    await user.keyboard("x");
+
+    await waitFor(() => {
+      expect(queryFoldPlaceholder(container)).toBeNull();
+      expect(screen.getByLabelText("현재 값").textContent).toBe(
+        "# Fold\nhidden\nx# Next",
+      );
+    });
+  });
+
+  it("접힌 heading placeholder 뒤 IME 입력으로 문서가 바뀌면 section을 펼친다", async () => {
+    const { container } = render(
+      <ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />,
+    );
+
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(2);
+    });
+
+    fireEvent.click(getFoldIndicators(container)[0] as HTMLElement);
+    await waitFor(() => {
+      expect(getFoldPlaceholder(container)).not.toBeNull();
+    });
+
+    const view = focusSelection(container, "# Fold\nhidden\n".length);
+
+    view.dispatch({
+      changes: {
+        from: "# Fold\nhidden\n".length,
+        insert: "한",
+      },
+    });
+
+    await waitFor(() => {
+      expect(queryFoldPlaceholder(container)).toBeNull();
+      expect(screen.getByLabelText("현재 값").textContent).toBe(
+        "# Fold\nhidden\n한# Next",
+      );
+    });
+  });
+
   it("접힌 heading 끝에서 Delete를 눌러도 heading 줄은 유지한다", async () => {
     const user = userEvent.setup();
     const { container } = render(

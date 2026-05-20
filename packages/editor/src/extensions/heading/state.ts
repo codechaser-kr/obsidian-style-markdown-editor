@@ -35,6 +35,9 @@ const headingStateField = StateField.define<HeadingState>({
       : { changedRanges: [], infos: value.infos, strategy: "mapped" as const };
     const infos = headingInfoUpdateResult.infos;
     const foldedLineFroms = new Set<number>();
+    const foldedLineFromsToUnfold = transaction.docChanged
+      ? getFoldedLineFromsWithCollapsedEndInput(transaction, value)
+      : new Set<number>();
 
     for (const lineFrom of value.foldedLineFroms) {
       foldedLineFroms.add(
@@ -56,7 +59,16 @@ const headingStateField = StateField.define<HeadingState>({
       }
     }
 
+    for (const lineFrom of foldedLineFromsToUnfold) {
+      foldedLineFroms.delete(transaction.changes.mapPos(lineFrom));
+    }
+
     const infoByLineFrom = createHeadingInfoByLineFrom(infos);
+    const inputUnfoldedRanges = getInputUnfoldedHeadingRanges(
+      transaction,
+      foldedLineFromsToUnfold,
+      infoByLineFrom,
+    );
     const normalizedFoldedLineFroms = normalizeFoldedLineFroms(
       foldedLineFroms,
       infoByLineFrom,
@@ -73,7 +85,10 @@ const headingStateField = StateField.define<HeadingState>({
     );
 
     return {
-      changedRanges: headingInfoUpdateResult.changedRanges,
+      changedRanges: [
+        ...headingInfoUpdateResult.changedRanges,
+        ...inputUnfoldedRanges,
+      ],
       collapsedRanges,
       foldedLineFroms: normalizedFoldedLineFroms,
       infoByLineFrom,
@@ -363,6 +378,43 @@ function getFoldToggleRanges(
 
     if (info) {
       ranges.push(getSectionRangeFromHeading(state, info));
+    }
+  }
+
+  return ranges;
+}
+function getFoldedLineFromsWithCollapsedEndInput(
+  transaction: Transaction,
+  headingState: HeadingState,
+) {
+  const lineFroms = new Set<number>();
+
+  transaction.changes.iterChangedRanges((fromA, toA, fromB, toB) => {
+    if (fromA !== toA || fromB === toB) {
+      return;
+    }
+
+    for (const range of headingState.collapsedRanges) {
+      if (fromA === range.to || fromA === range.to + 1) {
+        lineFroms.add(range.lineFrom);
+      }
+    }
+  });
+
+  return lineFroms;
+}
+function getInputUnfoldedHeadingRanges(
+  transaction: Transaction,
+  lineFroms: ReadonlySet<number>,
+  infoByLineFrom: ReadonlyMap<number, HeadingInfo>,
+) {
+  const ranges: Array<Pick<HeadingInfo, "from" | "to">> = [];
+
+  for (const lineFrom of lineFroms) {
+    const info = infoByLineFrom.get(transaction.changes.mapPos(lineFrom));
+
+    if (info) {
+      ranges.push(getSectionRangeFromHeading(transaction.state, info));
     }
   }
 

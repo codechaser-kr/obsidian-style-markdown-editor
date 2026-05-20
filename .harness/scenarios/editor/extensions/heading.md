@@ -61,5 +61,6 @@
 5. 하위 레벨 heading을 접으면 다음 같은 레벨 또는 상위 레벨 heading 전까지만 숨기고, 상위 section은 유지한다.
 6. 빈 heading이나 들여쓴 heading은 접기 대상으로 처리하지 않는다.
 7. 접힌 heading placeholder를 클릭하면 접힌 section을 펼친다.
-8. 접힌 section의 끝에서 왼쪽 방향 이동은 접힌 heading 쪽으로 이동한다.
-9. 접힌 heading은 source mode로 전환하면 원문을 표시하고, 다시 live preview로 돌아오면 기존 접힘 상태를 유지한다.
+8. 접힌 heading placeholder 끝에서 printable key를 입력하면 접힌 section을 펼치고 접힌 내용 끝에 입력한다.
+9. 접힌 section의 끝에서 왼쪽 방향 이동은 접힌 heading 쪽으로 이동한다.
+10. 접힌 heading은 source mode로 전환하면 원문을 표시하고, 다시 live preview로 돌아오면 기존 접힘 상태를 유지한다.
