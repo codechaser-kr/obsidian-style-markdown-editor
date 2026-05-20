@@ -19,11 +19,6 @@ class FoldIndicatorWidget extends WidgetType {
       ? "cm-fold-indicator is-collapsed"
       : "cm-fold-indicator";
     wrapper.contentEditable = "false";
-    wrapper.setAttribute("aria-expanded", this.collapsed ? "false" : "true");
-    wrapper.setAttribute(
-      "aria-label",
-      this.collapsed ? "헤딩 펼치기" : "헤딩 접기",
-    );
 
     const indicator = document.createElement("div");
     indicator.className = this.collapsed
@@ -49,8 +44,6 @@ class FoldPlaceholderWidget extends WidgetType {
     const element = document.createElement("span");
     element.className = "cm-foldPlaceholder";
     element.contentEditable = "false";
-    element.setAttribute("aria-label", "접힌 헤딩 펼치기");
-    element.setAttribute("title", "접힌 헤딩 펼치기");
     element.textContent = FOLD_PLACEHOLDER_TEXT;
 
     return element;
