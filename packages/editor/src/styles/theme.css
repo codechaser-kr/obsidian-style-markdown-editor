@@ -1,5 +1,4 @@
-.markdown-editor-theme,
-.theme-dark {
+.markdown-editor-theme {
   color-scheme: dark;
   --accent-h: 258;
   --accent-s: 88%;
@@ -139,47 +138,15 @@
   --text-highlight-bg: rgba(var(--text-highlight-bg-rgb), 0.4);
 }
 
-.theme-dark .markdown-editor-theme,
-.markdown-editor-theme.theme-dark,
-.markdown-editor-theme[data-theme="dark"] {
+.markdown-editor-theme.theme-dark {
   color-scheme: dark;
-  --highlight-mix-blend-mode: lighten;
-  --mono-rgb-0: 0, 0, 0;
-  --mono-rgb-100: 255, 255, 255;
-  --color-base-00: #1e1e1e;
-  --color-base-05: #212121;
-  --color-base-10: #242424;
-  --color-base-20: #262626;
-  --color-base-25: #2a2a2a;
-  --color-base-30: #363636;
-  --color-base-35: #3f3f3f;
-  --color-base-40: #555555;
-  --color-base-50: #666666;
-  --color-base-60: #999999;
-  --color-base-70: #b3b3b3;
-  --color-base-100: #dadada;
-  --color-accent-1: hsl(
-    calc(var(--accent-h) - 3),
-    calc(var(--accent-s) * 1.02),
-    calc(var(--accent-l) * 1.15)
-  );
-  --color-accent-2: hsl(
-    calc(var(--accent-h) - 5),
-    calc(var(--accent-s) * 1.05),
-    calc(var(--accent-l) * 1.29)
-  );
   --text-accent: var(--color-accent-1);
-  --interactive-normal: var(--color-base-30);
-  --interactive-hover: var(--color-base-35);
   --interactive-accent: var(--color-accent);
   --interactive-accent-hover: var(--color-accent-1);
   --text-selection: hsla(var(--interactive-accent-hsl), 0.33);
 }
 
-.theme-light,
-.theme-light .markdown-editor-theme,
-.markdown-editor-theme.theme-light,
-.markdown-editor-theme[data-theme="light"] {
+.markdown-editor-theme.theme-light {
   color-scheme: light;
   --highlight-mix-blend-mode: darken;
   --mono-rgb-0: 255, 255, 255;
