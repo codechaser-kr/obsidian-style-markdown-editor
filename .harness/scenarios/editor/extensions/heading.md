@@ -51,6 +51,11 @@
    이동하고 source prefix가 표시된다.
 5. 마우스로 heading 텍스트를 선택한 뒤 mouseup이 발생하면 heading source prefix가
    표시된다.
+6. heading source prefix가 보이는 상태에서 단순 클릭만 해도 source prefix는
+   깜빡이거나 숨겨지지 않는다.
+7. heading 텍스트를 드래그 선택하는 동안에는 layout shift를 막기 위해 source
+   prefix 노출을 지연할 수 있고, mouseup 이후 확정된 selection이 source prefix와
+   겹치면 source prefix를 표시한다.
 
 ## 접기 동작
 
@@ -61,6 +66,9 @@
 5. 하위 레벨 heading을 접으면 다음 같은 레벨 또는 상위 레벨 heading 전까지만 숨기고, 상위 section은 유지한다.
 6. 빈 heading이나 들여쓴 heading은 접기 대상으로 처리하지 않는다.
 7. 접힌 heading placeholder를 클릭하면 접힌 section을 펼친다.
-8. 접힌 heading placeholder 끝에서 printable key를 입력하면 접힌 section을 펼치고 접힌 내용 끝에 입력한다.
+8. 접힌 heading placeholder 끝에서 printable key 또는 IME 입력으로 문서가 바뀌면
+   접힌 section을 펼치고 접힌 내용 끝에 입력한다.
 9. 접힌 section의 끝에서 왼쪽 방향 이동은 접힌 heading 쪽으로 이동한다.
 10. 접힌 heading은 source mode로 전환하면 원문을 표시하고, 다시 live preview로 돌아오면 기존 접힘 상태를 유지한다.
+11. fold indicator와 placeholder는 editor widget의 마우스 상호작용 표면이며,
+    키보드 focus target이나 `Space`/`Enter` 버튼 동작으로 노출하지 않는다.
