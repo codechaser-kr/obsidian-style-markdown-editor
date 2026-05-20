@@ -1,3 +1,5 @@
+import { SegmentGroup } from "@ark-ui/react/segment-group";
+import { Switch } from "@ark-ui/react/switch";
 import {
   MarkdownEditor,
   type MarkdownEditorActions,
@@ -12,6 +14,14 @@ interface DemoDocument {
 
 type DemoEditorMode = "live-preview" | "read" | "source";
 
+const DEMO_EDITOR_MODE_OPTIONS: Array<{
+  label: string;
+  value: DemoEditorMode;
+}> = [
+  { label: "원본", value: "source" },
+  { label: "라이브뷰", value: "live-preview" },
+  { label: "읽기", value: "read" },
+];
 const DEMO_ATTACHMENT_URLS: Record<string, string> = {
   "sample.pdf": "/sample.pdf",
   "sample.png": "/sample.png",
@@ -77,6 +87,7 @@ export function App() {
   const lineCount = hasDemoDocuments ? value.split("\n").length : 0;
   const wordCount =
     hasDemoDocuments && value.trim() ? value.trim().split(/\s+/).length : 0;
+  const isDarkTheme = theme === "dark";
   const isReadonly = editorMode === "read";
   const viewMode = editorMode === "source" ? "source" : "live-preview";
 
@@ -113,6 +124,18 @@ export function App() {
     }));
   };
 
+  const handleEditorModeChange = (details: { value: string | null }) => {
+    if (!details.value) {
+      return;
+    }
+
+    setEditorMode(details.value as DemoEditorMode);
+  };
+
+  const handleThemeCheckedChange = (details: { checked: boolean }) => {
+    setTheme(details.checked ? "dark" : "light");
+  };
+
   return (
     <main className={`demo-shell markdown-editor-theme theme-${theme}`}>
       <header className="demo-header">
@@ -121,47 +144,40 @@ export function App() {
           <h1>Obsidian Style Markdown Editor</h1>
         </div>
         <div className="demo-controls" aria-label="Editor controls">
-          <fieldset className="demo-mode-control">
-            <legend>Editor mode</legend>
-            <label>
-              <input
-                checked={editorMode === "source"}
-                name="demo-editor-mode"
-                onChange={() => setEditorMode("source")}
-                type="radio"
-              />
-              <span>원본</span>
-            </label>
-            <label>
-              <input
-                checked={editorMode === "live-preview"}
-                name="demo-editor-mode"
-                onChange={() => setEditorMode("live-preview")}
-                type="radio"
-              />
-              <span>라이브뷰</span>
-            </label>
-            <label>
-              <input
-                checked={editorMode === "read"}
-                name="demo-editor-mode"
-                onChange={() => setEditorMode("read")}
-                type="radio"
-              />
-              <span>읽기</span>
-            </label>
-          </fieldset>
-          <button
-            className="demo-button"
-            onClick={() =>
-              setTheme((currentTheme) =>
-                currentTheme === "dark" ? "light" : "dark",
-              )
-            }
-            type="button"
+          <SegmentGroup.Root
+            aria-label="Editor mode"
+            className="demo-mode-control"
+            onValueChange={handleEditorModeChange}
+            value={editorMode}
           >
-            {theme === "dark" ? "Light" : "Dark"}
-          </button>
+            <SegmentGroup.Indicator className="demo-mode-indicator" />
+            {DEMO_EDITOR_MODE_OPTIONS.map((option) => (
+              <SegmentGroup.Item
+                className="demo-mode-item"
+                key={option.value}
+                value={option.value}
+              >
+                <SegmentGroup.ItemText className="demo-mode-item-text">
+                  {option.label}
+                </SegmentGroup.ItemText>
+                <SegmentGroup.ItemControl className="demo-mode-item-control" />
+                <SegmentGroup.ItemHiddenInput />
+              </SegmentGroup.Item>
+            ))}
+          </SegmentGroup.Root>
+          <Switch.Root
+            checked={isDarkTheme}
+            className="demo-theme-switch"
+            onCheckedChange={handleThemeCheckedChange}
+          >
+            <Switch.Control className="demo-theme-switch-control">
+              <Switch.Thumb className="demo-theme-switch-thumb" />
+            </Switch.Control>
+            <Switch.Label className="demo-theme-switch-label">
+              {isDarkTheme ? "Dark" : "Light"}
+            </Switch.Label>
+            <Switch.HiddenInput />
+          </Switch.Root>
         </div>
       </header>
 
