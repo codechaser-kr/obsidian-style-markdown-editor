@@ -60,7 +60,7 @@
   },
   "scripts": {
     "build": "yarn build:js && yarn build:css",
-    "build:css": "tailwindcss -i ./src/styles/index.css -o ./dist/style.css --minify && cp -R ./src/styles/fonts ./dist/",
+    "build:css": "tailwindcss -i ./src/styles/index.css -o ./dist/style.css --minify",
     "build:js": "tsup src/index.ts --format esm,cjs --dts",
     "format": "prettier --write .",
     "lint": "eslint .",
