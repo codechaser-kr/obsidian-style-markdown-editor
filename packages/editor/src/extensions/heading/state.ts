@@ -704,23 +704,29 @@ function scanHeadingInfos(
 ) {
   const excludedRanges = getMarkdownSyntaxContextRanges(state);
   const infos: HeadingInfo[] = [];
+  const cursor = state.doc.iterLines(startLineNumber, endLineNumber + 1);
+  let lineFrom = state.doc.line(startLineNumber).from;
 
   for (
     let lineNumber = startLineNumber;
-    lineNumber <= endLineNumber;
+    !cursor.next().done;
     lineNumber += 1
   ) {
-    const line = state.doc.line(lineNumber);
+    const lineText = cursor.value;
+    const lineTo = lineFrom + lineText.length;
 
-    if (hasMarkdownSyntaxContextOverlap(excludedRanges, line.from, line.to)) {
+    if (hasMarkdownSyntaxContextOverlap(excludedRanges, lineFrom, lineTo)) {
+      lineFrom = lineTo + 1;
       continue;
     }
 
-    const info = getHeadingInfo(line.text, line.from, line.number);
+    const info = getHeadingInfo(lineText, lineFrom, lineNumber);
 
     if (info) {
       infos.push(info);
     }
+
+    lineFrom = lineTo + 1;
   }
 
   return infos;
