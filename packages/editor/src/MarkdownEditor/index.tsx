@@ -5,7 +5,10 @@ import { EditorView, keymap } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
 import { embedExtension } from "../extensions/embed";
-import { headingExtensions } from "../extensions/heading";
+import {
+  headingExtensions,
+  headingStateExtension,
+} from "../extensions/heading";
 import { markdownSourceVisibilityExtension } from "../extensions/live-preview/sourceVisibility";
 import { markdownSyntaxContextRangesField } from "../extensions/markdownSyntaxContext";
 import { basicSyntaxExtension } from "../extensions/syntax/basicSyntax";
@@ -117,6 +120,7 @@ export function MarkdownEditor({
       extensions: [
         markdown(),
         markdownSyntaxContextRangesField,
+        headingStateExtension(),
         readOnlyCompartmentRef.current.of(EditorState.readOnly.of(false)),
         editableCompartmentRef.current.of(EditorView.editable.of(true)),
         viewModeCompartmentRef.current.of(

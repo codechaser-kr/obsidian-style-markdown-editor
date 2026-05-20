@@ -62,3 +62,4 @@
 6. 빈 heading이나 들여쓴 heading은 접기 대상으로 처리하지 않는다.
 7. 접힌 heading placeholder에 focus가 있을 때 printable key를 입력하면 접힌 heading의 제목 끝에 입력된다.
 8. 접힌 section의 끝에서 왼쪽 방향 이동은 접힌 heading 쪽으로 이동한다.
+9. 접힌 heading은 source mode로 전환하면 원문을 표시하고, 다시 live preview로 돌아오면 기존 접힘 상태를 유지한다.

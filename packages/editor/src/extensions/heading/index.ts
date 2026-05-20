@@ -16,7 +16,6 @@ import { getHeadingUiState, headingUiEffect, headingUiField } from "./uiState";
 export function headingExtensions(): Extension[] {
   return [
     headingUiField,
-    headingStateField,
     headingDecorationsField,
     headingAtomicRangesField,
     headingBoundaryDeletionKeymap,
@@ -30,4 +29,7 @@ export function headingExtensions(): Extension[] {
     ),
     foldingEventHandlers,
   ];
+}
+export function headingStateExtension(): Extension {
+  return headingStateField;
 }

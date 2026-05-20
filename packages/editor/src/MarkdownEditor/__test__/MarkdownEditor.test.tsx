@@ -166,6 +166,54 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("view mode를 전환해도 접힌 heading 상태를 유지한다", async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(
+      <MarkdownEditor
+        value={"# Fold\nhidden\n# Next"}
+        viewMode="live-preview"
+      />,
+    );
+
+    const foldButtons = await screen.findAllByRole("button", {
+      name: "헤딩 접기",
+    });
+
+    await user.click(foldButtons[0] as HTMLElement);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "접힌 헤딩 펼치기" }),
+      ).not.toBeNull();
+    });
+
+    rerender(
+      <MarkdownEditor value={"# Fold\nhidden\n# Next"} viewMode="source" />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".markdown-heading")).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "접힌 헤딩 펼치기" }),
+      ).toBeNull();
+      expect(screen.getByRole("textbox").textContent).toContain("hidden");
+    });
+
+    rerender(
+      <MarkdownEditor
+        value={"# Fold\nhidden\n# Next"}
+        viewMode="live-preview"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "접힌 헤딩 펼치기" }),
+      ).not.toBeNull();
+    });
+    expect(screen.getByRole("textbox").textContent).not.toContain("hidden");
+  });
+
   it("기본 인라인 문법에 표시 class를 적용한다", async () => {
     const { container } = render(
       <MarkdownEditor value={"# Heading\n\n**bold** `code`"} />,
