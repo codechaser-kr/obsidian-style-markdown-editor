@@ -411,6 +411,52 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("접힌 heading 끝에서 Delete를 눌러도 heading 줄은 유지한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />,
+    );
+
+    const foldButtons = await screen.findAllByRole("button", {
+      name: "헤딩 접기",
+    });
+
+    await user.click(foldButtons[0] as HTMLElement);
+    await screen.findByRole("button", { name: "접힌 헤딩 펼치기" });
+    focusSelection(container, "# Fold".length);
+
+    await user.keyboard("{Delete}");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("현재 값").textContent).toBe(
+        "# Fold\nhidden\n# Next",
+      );
+    });
+  });
+
+  it("접힌 heading 다음 줄 앞에서 Backspace를 눌러도 heading 줄은 유지한다", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />,
+    );
+
+    const foldButtons = await screen.findAllByRole("button", {
+      name: "헤딩 접기",
+    });
+
+    await user.click(foldButtons[0] as HTMLElement);
+    await screen.findByRole("button", { name: "접힌 헤딩 펼치기" });
+    focusSelection(container, "# Fold\nhidden\n".length);
+
+    await user.keyboard("{Backspace}");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("현재 값").textContent).toBe(
+        "# Fold\nhidden\n# Next",
+      );
+    });
+  });
+
   it("접힌 section 끝에서 왼쪽 방향키를 누르면 접힌 heading 쪽으로 이동한다", async () => {
     const user = userEvent.setup();
     const { container } = render(

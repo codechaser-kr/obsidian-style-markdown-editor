@@ -7,6 +7,7 @@ import {
 } from "./decorations";
 import {
   foldingEventHandlers,
+  headingBoundaryDeletionKeymap,
   headingMouseSelectionPlugin,
 } from "./eventHandlers";
 import { headingStateField } from "./state";
@@ -18,6 +19,7 @@ export function headingExtensions(): Extension[] {
     headingStateField,
     headingDecorationsField,
     headingAtomicRangesField,
+    headingBoundaryDeletionKeymap,
     headingMouseSelectionPlugin,
     EditorView.focusChangeEffect.of((state, focusing) =>
       headingUiEffect.of({

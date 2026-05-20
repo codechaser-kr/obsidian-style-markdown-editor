@@ -1,5 +1,5 @@
 import { EditorSelection } from "@codemirror/state";
-import { EditorView, ViewPlugin } from "@codemirror/view";
+import { EditorView, keymap, ViewPlugin } from "@codemirror/view";
 
 import {
   getHeadingByLineFrom,
@@ -98,6 +98,16 @@ const foldingEventHandlers = EditorView.domEventHandlers({
     return false;
   },
 });
+const headingBoundaryDeletionKeymap = keymap.of([
+  {
+    key: "Backspace",
+    run: (view) => preventCollapsedBoundaryDeletion(view, "Backspace"),
+  },
+  {
+    key: "Delete",
+    run: (view) => preventCollapsedBoundaryDeletion(view, "Delete"),
+  },
+]);
 const headingMouseSelectionPlugin: ViewPlugin<HeadingMouseSelectionPluginValue> =
   ViewPlugin.fromClass(
     class HeadingMouseSelectionView {
@@ -172,6 +182,30 @@ function getFoldLineFrom(target: EventTarget | null, view: EditorView) {
 
   return view.state.doc.lineAt(position).from;
 }
+function preventCollapsedBoundaryDeletion(
+  view: EditorView,
+  key: "Backspace" | "Delete",
+) {
+  const headingState = view.state.field(headingStateField, false);
+
+  if (!headingState) {
+    return false;
+  }
+
+  return view.state.selection.ranges.some((selection) => {
+    if (!selection.empty) {
+      return false;
+    }
+
+    return headingState.placeholderRanges.some((range) => {
+      if (key === "Delete") {
+        return selection.from === range.from;
+      }
+
+      return selection.from === range.to || selection.from === range.to + 1;
+    });
+  });
+}
 function isPlaceholderTarget(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
@@ -184,4 +218,8 @@ function isPrintableInputKey(event: KeyboardEvent) {
   );
 }
 
-export { foldingEventHandlers, headingMouseSelectionPlugin };
+export {
+  foldingEventHandlers,
+  headingBoundaryDeletionKeymap,
+  headingMouseSelectionPlugin,
+};
