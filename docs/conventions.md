@@ -39,6 +39,9 @@ export default ObsidianEmbedKind;
 도메인별 `index.ts`는 해당 디렉터리의 타입을 다시 export합니다.
 `src/types/index.ts`는 public type export barrel 역할을 맡습니다.
 
+같은 배럴에서 같은 이름의 값 export와 type export를 동시에 선언하지 않습니다.
+DTS 생성과 lint에서 중복 식별자로 처리될 수 있습니다.
+
 ## 패키지 내부 import
 
 각 workspace package에서 `@/`는 해당 패키지의 `src` 루트를 뜻합니다.
@@ -125,6 +128,25 @@ isLoading;
 - 같은 묶음 안에서도 내부 전용과 외부 공개처럼 공개 범위가 바뀌면 빈 줄로
   구분합니다.
 - Prettier가 허용하는 빈 줄이어도 이 기준과 맞지 않으면 제거합니다.
+
+## UI 구현 경계
+
+editor 패키지의 UI는 Ark UI/Tailwind와 CSS variable contract를 기준으로 작성합니다.
+
+- Ark UI는 메뉴, 팝오버, 툴팁, 체크박스처럼 접근성, focus management, keyboard
+  navigation이 필요한 상호작용 primitive에 사용합니다.
+- Radix 계열 primitive는 장기 의존성으로 추가하지 않습니다. 기존 Radix 사용 지점은
+  후속 UI 전환 브랜치에서 Ark UI primitive 또는 DOM/CSS로 대체합니다.
+- Markdown 문법 표면처럼 CodeMirror decoration/widget이 직접 소유하는 단순
+  표시는 React primitive로 감싸기보다 DOM/CSS contract를 우선합니다.
+- Tailwind class는 패키지 내부 구현 세부사항으로 다루고, 호스트 앱이 의존해야
+  하는 값은 CSS variable과 `style.css` public entry로 노출합니다.
+- editor 패키지의 공개 스타일 계약은 Obsidian 호환 CSS variable과 body 또는
+  wrapper의 `theme-light`/`theme-dark` class를 우선합니다. `--markdown-editor-*`
+  변수는 대응되는 Obsidian 변수가 없거나 기존 소비자 호환을 유지해야 하는
+  경우에만 보조적으로 사용합니다.
+- 호스트 앱의 UI 라이브러리, theme 객체, global store를 editor 패키지 내부에서
+  직접 import하지 않습니다.
 
 ### `.ts` 파일
 
