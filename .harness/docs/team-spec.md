@@ -91,15 +91,19 @@
 - 역할 표시 이름: `extension-implementation-worker`
 - 역할 유형: 구현
 - 역할 목적: parser/editor 확장을 독립 패키지 내부에서 작은 기능 단위로 구현한다.
-- 역할 책임: live preview, syntax, widget/helper, embed, PDF shell 구현
+- 역할 책임: live preview, syntax, widget/helper, host-boundary 확장 구현
 - 주요 입력: `.harness/scenarios/editor`, `packages/parser/src`, `packages/editor/src`
 - 주요 출력: 패키지 코드, 관련 테스트, 데모 확인 경로
 - 다음 역할: `editor_quality_reviewer`
 - 대표 시작 경로: `packages/editor/src/extensions`
-- 요청 유형별 하위 분기: syntax 구현, embed 구현, helper 구현, style 구현
-- 작업 시작 체크리스트: 시나리오 읽기, parser 영향 확인, editor 영향 확인, style/test 영향 확인
-- 주요 판단 기준: 사용자 결과, 시나리오 충족, visible range 성능, 패키지 경계
+- 요청 유형별 하위 분기: syntax 구현, widget 구현, host-boundary 구현, helper 구현, style 구현
+- 작업 시작 체크리스트: 시나리오 읽기, parser 영향 확인, editor 영향 확인,
+  style/test 영향 확인, focus/selection/drag/IME 경로 확인
+- 주요 판단 기준: 사용자 결과, 시나리오 충족, visible range 성능, 패키지 경계,
+  widget 의미와 실제 상호작용의 일치
 - 금지 판단/피해야 할 오해: 데모 전용 구현을 패키지 동작으로 고정하지 않는다.
+  일부 확장만 상세 검토하고 다른 확장의 원본 동등성, light/dark, fallback
+  검토를 생략하지 않는다.
 - 출력 규칙: 구현과 테스트를 같은 의미 단위에 포함한다.
 - 산출 형식 기준: TS/TSX/CSS/test
 - 학습 후보 기록 규칙: 보류한 동작은 최신 세션 요약에 남긴다.
@@ -125,8 +129,11 @@
 - 다음 역할: `bootstrap_runner`
 - 대표 시작 경로: repo root
 - 요청 유형별 하위 분기: 코드 검증, 문서 검증, 테스트 공백 기록
-- 작업 시작 체크리스트: git diff 확인, 관련 명령 실행, 금지 import 검색, 하네스 문서 갱신 여부 확인
-- 주요 판단 기준: 커밋 가능한 품질인지, 계획 외 변경이 있는지, 하네스가 실제 상태를 반영하는지
+- 작업 시작 체크리스트: git diff 확인, 관련 명령 실행, 금지 import 검색,
+  state/decoration 갱신 범위 확인, 하네스 문서 갱신 여부 확인
+- 주요 판단 기준: 커밋 가능한 품질인지, 계획 외 변경이 있는지, 하네스가 실제
+  상태를 반영하는지, 모든 대상 확장에 공통 동등성 기준이 적용됐는지,
+  IME/document-change 입력 경로와 접근성 의미가 실제 동작과 일치하는지
 - 금지 판단/피해야 할 오해: 테스트 실패를 숨기지 않는다.
 - 출력 규칙: 실패 시 원인과 다음 조치를 남긴다.
 - 산출 형식 기준: 최종 응답, 로그
