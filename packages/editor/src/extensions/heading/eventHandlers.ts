@@ -1,11 +1,6 @@
-import { EditorSelection } from "@codemirror/state";
 import { EditorView, keymap, ViewPlugin } from "@codemirror/view";
 
-import {
-  getHeadingByLineFrom,
-  headingStateField,
-  toggleFoldEffect,
-} from "./state";
+import { headingStateField, toggleFoldEffect } from "./state";
 import type { HeadingState } from "./types";
 import { setHeadingFocus, setHeadingSuppressActiveSelection } from "./uiState";
 
@@ -66,38 +61,6 @@ const foldingEventHandlers = EditorView.domEventHandlers({
     });
 
     return true;
-  },
-  keydown: (event, view) => {
-    const lineFrom = getFoldLineFrom(event.target, view);
-
-    if (lineFrom === null) {
-      return false;
-    }
-
-    if (isPlaceholderTarget(event.target) && isPrintableInputKey(event)) {
-      const headingInfo = getHeadingByLineFrom(
-        view.state.field(headingStateField).infoByLineFrom,
-        lineFrom,
-      );
-
-      if (!headingInfo) {
-        return false;
-      }
-
-      view.dispatch({
-        changes: {
-          from: headingInfo.to,
-          insert: event.key,
-        },
-        scrollIntoView: true,
-        selection: EditorSelection.cursor(headingInfo.to + event.key.length),
-      });
-      event.preventDefault();
-
-      return true;
-    }
-
-    return false;
   },
 });
 const headingBoundaryDeletionKeymap = keymap.of([
@@ -218,18 +181,6 @@ function preventCollapsedBoundaryDeletion(
     });
   });
 }
-function isPlaceholderTarget(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    Boolean(target.closest(".cm-foldPlaceholder"))
-  );
-}
-function isPrintableInputKey(event: KeyboardEvent) {
-  return (
-    event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey
-  );
-}
-
 export {
   foldingEventHandlers,
   headingBoundaryDeletionKeymap,

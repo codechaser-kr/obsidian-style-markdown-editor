@@ -59,16 +59,8 @@
 }
 
 .markdown-editor__view .cm-line:hover .cm-fold-indicator .collapse-indicator,
-.cm-fold-indicator.is-collapsed .collapse-indicator,
-.cm-fold-indicator:focus-visible .collapse-indicator {
+.cm-fold-indicator.is-collapsed .collapse-indicator {
   opacity: 1;
-}
-
-.cm-fold-indicator:focus-visible,
-.cm-foldPlaceholder:focus-visible {
-  outline: 2px solid
-    var(--background-modifier-border-focus, rgba(122, 162, 247, 0.35));
-  outline-offset: 2px;
 }
 
 .cm-foldPlaceholder {

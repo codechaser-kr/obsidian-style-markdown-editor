@@ -34,6 +34,40 @@ function focusSelection(container: HTMLElement, anchor: number) {
   return view;
 }
 
+function getFoldIndicator(container: HTMLElement) {
+  const indicator = queryFoldIndicator(container);
+
+  if (!indicator) {
+    throw new Error("heading fold indicator를 찾지 못했습니다.");
+  }
+
+  return indicator;
+}
+
+function getFoldIndicators(container: HTMLElement) {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(".cm-fold-indicator"),
+  );
+}
+
+function getFoldPlaceholder(container: HTMLElement) {
+  const placeholder = queryFoldPlaceholder(container);
+
+  if (!placeholder) {
+    throw new Error("접힌 heading placeholder를 찾지 못했습니다.");
+  }
+
+  return placeholder;
+}
+
+function queryFoldIndicator(container: HTMLElement) {
+  return container.querySelector<HTMLElement>(".cm-fold-indicator");
+}
+
+function queryFoldPlaceholder(container: HTMLElement) {
+  return container.querySelector<HTMLElement>(".cm-foldPlaceholder");
+}
+
 function ControlledMarkdownEditor({
   readOnly = false,
   value: initialValue,
@@ -175,16 +209,14 @@ describe("MarkdownEditor", () => {
       />,
     );
 
-    const foldButtons = await screen.findAllByRole("button", {
-      name: "헤딩 접기",
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(2);
     });
 
-    await user.click(foldButtons[0] as HTMLElement);
+    await user.click(getFoldIndicators(container)[0] as HTMLElement);
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "접힌 헤딩 펼치기" }),
-      ).not.toBeNull();
+      expect(getFoldPlaceholder(container)).not.toBeNull();
     });
 
     rerender(
@@ -193,9 +225,7 @@ describe("MarkdownEditor", () => {
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-heading")).toBeNull();
-      expect(
-        screen.queryByRole("button", { name: "접힌 헤딩 펼치기" }),
-      ).toBeNull();
+      expect(queryFoldPlaceholder(container)).toBeNull();
       expect(screen.getByRole("textbox").textContent).toContain("hidden");
     });
 
@@ -207,9 +237,7 @@ describe("MarkdownEditor", () => {
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "접힌 헤딩 펼치기" }),
-      ).not.toBeNull();
+      expect(getFoldPlaceholder(container)).not.toBeNull();
     });
     expect(screen.getByRole("textbox").textContent).not.toContain("hidden");
   });
@@ -304,9 +332,7 @@ describe("MarkdownEditor", () => {
     expect(
       container.querySelector(".markdown-heading-2")?.getAttribute("style"),
     ).toBe("text-indent: -4ch; padding-inline-start: 4ch;");
-    expect(
-      screen.queryByRole("button", { name: /헤딩 접기|헤딩 펼치기/ }),
-    ).toBeNull();
+    expect(container.querySelector(".cm-fold-indicator")).toBeNull();
   });
 
   it("비활성 들여쓴 heading은 source prefix를 접고 접기 버튼을 표시하지 않는다", async () => {
@@ -318,9 +344,7 @@ describe("MarkdownEditor", () => {
     });
 
     expect(container.querySelector(".cm-formatting-header-2")).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: /헤딩 접기|헤딩 펼치기/ }),
-    ).toBeNull();
+    expect(container.querySelector(".cm-fold-indicator")).toBeNull();
   });
 
   it("빈 heading은 source prefix를 숨기지 않는다", async () => {
@@ -335,29 +359,32 @@ describe("MarkdownEditor", () => {
   });
 
   it("줄 시작 heading에는 접기 버튼을 표시한다", async () => {
-    render(<MarkdownEditor value={"# Heading\ncontent"} />);
+    const { container } = render(
+      <MarkdownEditor value={"# Heading\ncontent"} />,
+    );
 
     await waitFor(() => {
-      expect(
-        screen
-          .getByRole("button", { name: "헤딩 접기" })
-          .getAttribute("aria-expanded"),
-      ).toBe("true");
+      expect(getFoldIndicator(container)).not.toBeNull();
     });
   });
 
   it("heading 접기 버튼 mouse down은 editor selection을 시작하지 않는다", async () => {
-    render(<MarkdownEditor value={"# Heading\ncontent"} />);
+    const { container } = render(
+      <MarkdownEditor value={"# Heading\ncontent"} />,
+    );
 
-    expect(
-      fireEvent.mouseDown(
-        await screen.findByRole("button", { name: "헤딩 접기" }),
-      ),
-    ).toBe(false);
+    await waitFor(() => {
+      expect(getFoldIndicator(container)).not.toBeNull();
+    });
+    expect(fireEvent.mouseDown(getFoldIndicator(container))).toBe(
+      false,
+    );
   });
 
   it("빈 heading과 들여쓴 heading은 접기 버튼을 표시하지 않는다", async () => {
-    render(<MarkdownEditor value={"# \n   ## Indented"} />);
+    const { container } = render(
+      <MarkdownEditor value={"# \n   ## Indented"} />,
+    );
 
     await waitFor(() => {
       expect(screen.getAllByRole("textbox")[0]?.textContent).toContain(
@@ -365,23 +392,22 @@ describe("MarkdownEditor", () => {
       );
     });
 
-    expect(
-      screen.queryByRole("button", { name: /헤딩 접기|헤딩 펼치기/ }),
-    ).toBeNull();
+    expect(container.querySelector(".cm-fold-indicator")).toBeNull();
   });
 
   it("heading을 접으면 같은 레벨 heading 전까지 숨기고 placeholder를 표시한다", async () => {
     const user = userEvent.setup();
 
-    render(
+    const { container } = render(
       <MarkdownEditor
         value={"# First\nchild\n## Child heading\nbody\n# Next"}
       />,
     );
 
-    const foldButtons = await screen.findAllByRole("button", {
-      name: "헤딩 접기",
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(3);
     });
+    const foldButtons = getFoldIndicators(container);
     const firstFoldButton = foldButtons[0];
 
     if (!firstFoldButton) {
@@ -391,14 +417,7 @@ describe("MarkdownEditor", () => {
     await user.click(firstFoldButton);
 
     await waitFor(() => {
-      expect(
-        screen
-          .getByRole("button", { name: "헤딩 펼치기" })
-          .getAttribute("aria-expanded"),
-      ).toBe("false");
-      expect(
-        screen.getByRole("button", { name: "접힌 헤딩 펼치기" }).textContent,
-      ).toBe("…");
+      expect(getFoldPlaceholder(container).textContent).toBe("…");
     });
 
     expect(screen.getByRole("textbox").textContent).not.toContain("child");
@@ -409,24 +428,21 @@ describe("MarkdownEditor", () => {
   it("하위 heading을 접으면 상위 section은 유지하고 다음 같은 레벨 전까지만 숨긴다", async () => {
     const user = userEvent.setup();
 
-    render(
+    const { container } = render(
       <MarkdownEditor
         value={"# Root\nintro\n## Child\nchild body\n## Sibling\nsibling body"}
       />,
     );
 
-    const foldButtons = await screen.findAllByRole("button", {
-      name: "헤딩 접기",
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(3);
     });
 
+    const foldButtons = getFoldIndicators(container);
     await user.click(foldButtons[1] as HTMLElement);
 
     await waitFor(() => {
-      expect(
-        screen
-          .getByRole("button", { name: "헤딩 펼치기" })
-          .getAttribute("aria-expanded"),
-      ).toBe("false");
+      expect(getFoldPlaceholder(container)).not.toBeNull();
     });
 
     expect(screen.getByRole("textbox").textContent).toContain("Root");
@@ -435,27 +451,23 @@ describe("MarkdownEditor", () => {
     expect(screen.getByRole("textbox").textContent).not.toContain("child body");
   });
 
-  it("접힌 heading placeholder에서 문자를 입력하면 heading 끝에 삽입한다", async () => {
+  it("접힌 heading placeholder를 클릭하면 section을 펼친다", async () => {
     const user = userEvent.setup();
 
-    render(<ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />);
-
-    const foldButtons = await screen.findAllByRole("button", {
-      name: "헤딩 접기",
-    });
-
-    await user.click(foldButtons[0] as HTMLElement);
-    const placeholder = await screen.findByRole("button", {
-      name: "접힌 헤딩 펼치기",
-    });
-
-    placeholder.focus();
-    await user.keyboard("x");
+    const { container } = render(
+      <ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />,
+    );
 
     await waitFor(() => {
-      expect(screen.getByLabelText("현재 값").textContent).toBe(
-        "# Foldx\nhidden\n# Next",
-      );
+      expect(getFoldIndicators(container)).toHaveLength(2);
+    });
+
+    await user.click(getFoldIndicators(container)[0] as HTMLElement);
+    await user.click(getFoldPlaceholder(container));
+
+    await waitFor(() => {
+      expect(queryFoldPlaceholder(container)).toBeNull();
+      expect(screen.getByLabelText("현재 값").textContent).toContain("hidden");
     });
   });
 
@@ -465,12 +477,14 @@ describe("MarkdownEditor", () => {
       <ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />,
     );
 
-    const foldButtons = await screen.findAllByRole("button", {
-      name: "헤딩 접기",
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(2);
     });
 
-    await user.click(foldButtons[0] as HTMLElement);
-    await screen.findByRole("button", { name: "접힌 헤딩 펼치기" });
+    await user.click(getFoldIndicators(container)[0] as HTMLElement);
+    await waitFor(() => {
+      expect(getFoldPlaceholder(container)).not.toBeNull();
+    });
     focusSelection(container, "# Fold".length);
 
     await user.keyboard("{Delete}");
@@ -488,12 +502,14 @@ describe("MarkdownEditor", () => {
       <ControlledMarkdownEditor value={"# Fold\nhidden\n# Next"} />,
     );
 
-    const foldButtons = await screen.findAllByRole("button", {
-      name: "헤딩 접기",
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(2);
     });
 
-    await user.click(foldButtons[0] as HTMLElement);
-    await screen.findByRole("button", { name: "접힌 헤딩 펼치기" });
+    await user.click(getFoldIndicators(container)[0] as HTMLElement);
+    await waitFor(() => {
+      expect(getFoldPlaceholder(container)).not.toBeNull();
+    });
     focusSelection(container, "# Fold\nhidden\n".length);
 
     await user.keyboard("{Backspace}");
@@ -511,12 +527,14 @@ describe("MarkdownEditor", () => {
       <MarkdownEditor value={"# Fold\nhidden\n# Next"} />,
     );
 
-    const foldButtons = await screen.findAllByRole("button", {
-      name: "헤딩 접기",
+    await waitFor(() => {
+      expect(getFoldIndicators(container)).toHaveLength(2);
     });
 
-    await user.click(foldButtons[0] as HTMLElement);
-    await screen.findByRole("button", { name: "접힌 헤딩 펼치기" });
+    await user.click(getFoldIndicators(container)[0] as HTMLElement);
+    await waitFor(() => {
+      expect(getFoldPlaceholder(container)).not.toBeNull();
+    });
 
     const view = focusSelection(container, 13);
 
@@ -655,21 +673,21 @@ describe("MarkdownEditor", () => {
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
-      expect(screen.getByRole("button", { name: "헤딩 접기" })).not.toBeNull();
+      expect(getFoldIndicator(container)).not.toBeNull();
     });
 
     rerender(<MarkdownEditor value={"```md\n# Heading\nbody\n```"} />);
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-heading-1")).toBeNull();
-      expect(screen.queryByRole("button", { name: "헤딩 접기" })).toBeNull();
+      expect(queryFoldIndicator(container)).toBeNull();
     });
 
     rerender(<MarkdownEditor value={"# Heading\nbody"} />);
 
     await waitFor(() => {
       expect(container.querySelector(".markdown-heading-1")).not.toBeNull();
-      expect(screen.getByRole("button", { name: "헤딩 접기" })).not.toBeNull();
+      expect(getFoldIndicator(container)).not.toBeNull();
     });
   });
 

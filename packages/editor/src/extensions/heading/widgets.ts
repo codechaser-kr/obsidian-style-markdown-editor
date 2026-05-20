@@ -24,8 +24,6 @@ class FoldIndicatorWidget extends WidgetType {
       "aria-label",
       this.collapsed ? "헤딩 펼치기" : "헤딩 접기",
     );
-    wrapper.setAttribute("role", "button");
-    wrapper.tabIndex = 0;
 
     const indicator = document.createElement("div");
     indicator.className = this.collapsed
@@ -53,8 +51,6 @@ class FoldPlaceholderWidget extends WidgetType {
     element.contentEditable = "false";
     element.setAttribute("aria-label", "접힌 헤딩 펼치기");
     element.setAttribute("title", "접힌 헤딩 펼치기");
-    element.setAttribute("role", "button");
-    element.tabIndex = 0;
     element.textContent = FOLD_PLACEHOLDER_TEXT;
 
     return element;
