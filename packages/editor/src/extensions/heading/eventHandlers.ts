@@ -14,6 +14,8 @@ interface HeadingMouseSelectionPluginValue {
   stop: () => void;
 }
 
+let stopActiveHeadingMouseSelection: (() => void) | null = null;
+
 const foldingEventHandlers = EditorView.domEventHandlers({
   blur: (_event, view) => {
     queueMicrotask(() => {
@@ -120,21 +122,31 @@ const headingMouseSelectionPlugin: ViewPlugin<HeadingMouseSelectionPluginValue> 
       }
 
       start() {
-        this.stop();
+        stopActiveHeadingMouseSelection?.();
+        this.clearMouseUpListener();
 
         const handleMouseUp = () => {
-          this.removeMouseUpListener = null;
-          setHeadingSuppressActiveSelection(this.view, false);
+          this.stop();
         };
+        const ownerWindow = this.view.dom.ownerDocument.defaultView ?? window;
 
-        window.addEventListener("mouseup", handleMouseUp, { once: true });
+        ownerWindow.addEventListener("mouseup", handleMouseUp, { once: true });
         this.removeMouseUpListener = () => {
-          window.removeEventListener("mouseup", handleMouseUp);
+          ownerWindow.removeEventListener("mouseup", handleMouseUp);
           this.removeMouseUpListener = null;
+        };
+        stopActiveHeadingMouseSelection = () => {
+          this.stop();
         };
       }
 
       stop() {
+        this.clearMouseUpListener();
+        stopActiveHeadingMouseSelection = null;
+        setHeadingSuppressActiveSelection(this.view, false);
+      }
+
+      private clearMouseUpListener() {
         this.removeMouseUpListener?.();
       }
     },
